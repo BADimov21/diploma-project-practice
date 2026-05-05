@@ -11,5 +11,8 @@ public enum RegistrationRole
     Candidate,
 
     [Display(Name = "ЧР (Мениджър по наемане)")]
-    HR
+    HR,
+    
+    [Display(Name = "Асистент (Нова роля)")]
+    RecruiterAssistant
 }

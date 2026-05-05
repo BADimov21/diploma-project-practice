@@ -17,7 +17,7 @@ namespace HireMe.Web.Controllers;
 /// Controller responsible for managing interview scheduling and completion.
 /// Handles interview CRUD operations and interview completion workflow.
 /// </summary>
-[Authorize(Roles = "HR,Admin")]
+[Authorize(Roles = "HR,Admin,RecruiterAssistant")]
 public partial class InterviewsController : Controller
 {
     private readonly IInterviewService _interviewService;
@@ -48,6 +48,7 @@ public partial class InterviewsController : Controller
 
     // GET: /Interviews
     [HttpGet]
+    [Authorize(Roles="HR,Admin,RecruiterAssistant")]
     public IActionResult Index(InterviewFilterViewModel filter, int page = 1, int pageSize = 10)
     {
         try
@@ -69,7 +70,11 @@ public partial class InterviewsController : Controller
                 return RedirectToAction("Index", "Home");
             }
 
-            var currentUserRole = User.IsInRole("Admin") ? "Admin" : "HR";
+            var currentUserRole = User.IsInRole("Admin")
+                ? "Admin"
+                : User.IsInRole("RecruiterAssistant")
+                    ? "RecruiterAssistant"
+                    : "HR";
             
             // Build filter
             var interviewFilter = new InterviewFilter
@@ -100,7 +105,7 @@ public partial class InterviewsController : Controller
             List<int>? hrApplicationIds = null;
 
             // Get all interviews
-            if (User.IsInRole("HR") && !User.IsInRole("Admin"))
+            if ((User.IsInRole("HR") && (!User.IsInRole("Admin") && !User.IsInRole("RecruiterAssistant"))))
             {
                 var hrJobPositionIds = _jobPositionService.GetAll(new BaseFilter<JobPositionFilter>
                 {
@@ -212,6 +217,7 @@ public partial class InterviewsController : Controller
 
     // GET: /Interviews/Details/5
     [HttpGet]
+    [Authorize(Roles = "HR,Admin,RecruiterAssistant")]
     public async Task<IActionResult> Details(int id)
     {
         try
@@ -230,7 +236,7 @@ public partial class InterviewsController : Controller
             }
 
             // Check access permissions for HR
-            if (User.IsInRole("HR") && !User.IsInRole("Admin"))
+            if ((User.IsInRole("HR") && (!User.IsInRole("Admin") && !User.IsInRole("RecruiterAssistant"))))
             {
                 var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int currentUserId))
@@ -315,6 +321,7 @@ public partial class InterviewsController : Controller
 
     // GET: /Interviews/Create?applicationId=5
     [HttpGet]
+    [Authorize(Roles = "HR,Admin,RecruiterAssistant")]
     public IActionResult Create(int? applicationId)
     {
         try
@@ -364,7 +371,7 @@ public partial class InterviewsController : Controller
                 var applications = _applicationService.GetAll(new BaseFilter<ApplicationFilter>());
 
                 // For HR, filter by their positions
-                if (User.IsInRole("HR") && !User.IsInRole("Admin"))
+                if ((User.IsInRole("HR") && (!User.IsInRole("Admin") && !User.IsInRole("RecruiterAssistant"))))
                 {
                     var hrJobPositionIds = _jobPositionService.GetAll(new BaseFilter<JobPositionFilter>
                     {
@@ -403,6 +410,7 @@ public partial class InterviewsController : Controller
 
     // POST: /Interviews/Create
     [HttpPost]
+    [Authorize(Roles = "HR,Admin,RecruiterAssistant")]
     [ValidateAntiForgeryToken]
     public IActionResult Create(CreateInterviewViewModel model)
     {
@@ -443,7 +451,7 @@ public partial class InterviewsController : Controller
             }
 
             // For HR, verify they own the position
-            if (User.IsInRole("HR") && !User.IsInRole("Admin"))
+            if ((User.IsInRole("HR") && (!User.IsInRole("Admin") && !User.IsInRole("RecruiterAssistant"))))
             {
                 var jobPosition = GetJobPosition(application.JobPositionId);
                 if (jobPosition is null || jobPosition.CreatedBy != currentUserId)
@@ -512,6 +520,7 @@ public partial class InterviewsController : Controller
 
     // GET: /Interviews/Edit/5
     [HttpGet]
+    [Authorize(Roles = "HR,Admin")]
     public IActionResult Edit(int id)
     {
         try
@@ -587,6 +596,7 @@ public partial class InterviewsController : Controller
 
     // POST: /Interviews/Edit/5
     [HttpPost]
+    [Authorize(Roles = "HR,Admin")]
     [ValidateAntiForgeryToken]
     public IActionResult Edit(EditInterviewViewModel model)
     {
@@ -673,6 +683,7 @@ public partial class InterviewsController : Controller
 
     // GET: /Interviews/Complete/5
     [HttpGet]
+    [Authorize(Roles = "HR,Admin")]
     public IActionResult Complete(int id)
     {
         try
@@ -746,6 +757,7 @@ public partial class InterviewsController : Controller
 
     // POST: /Interviews/Complete/5
     [HttpPost]
+    [Authorize(Roles = "HR,Admin")]
     [ValidateAntiForgeryToken]
     public IActionResult Complete(CompleteInterviewViewModel model)
     {
@@ -794,6 +806,7 @@ public partial class InterviewsController : Controller
 
     // POST: /Interviews/Delete/5
     [HttpPost]
+    [Authorize(Roles = "HR,Admin")]
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int id)
     {
@@ -834,6 +847,7 @@ public partial class InterviewsController : Controller
 
     // POST: /Interviews/BulkAction
     [HttpPost]
+    [Authorize(Roles = "HR,Admin")]
     [ValidateAntiForgeryToken]
     public IActionResult BulkAction(int[] selectedInterviewIds, string bulkAction, string? bulkNotes)
     {

@@ -136,7 +136,7 @@ public partial class ApplicationsController : Controller
                 }
                 applicationFilter.JobPositionIds = hrJobPositionIds;
             }
-            else if (User.IsInRole("Admin"))
+            else if (User.IsInRole("Admin") || User.IsInRole("RecruiterAssistant"))
             {
                 // Admin sees all applications (no additional filtering needed)
             }
@@ -246,6 +246,10 @@ public partial class ApplicationsController : Controller
             else if (User.IsInRole("HR") && jobPositionDetails is not null)
             {
                 canChangeStatus = jobPositionDetails.CreatedBy == currentUserId;
+            }
+            else if (User.IsInRole("RecruiterAssistant"))
+            {
+                canChangeStatus = false;
             }
 
             _logger.LogInformation(

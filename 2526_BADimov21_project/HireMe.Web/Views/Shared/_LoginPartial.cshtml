@@ -22,6 +22,10 @@
     {
         userRole = "Кандидат";
     }
+    else if (User.IsInRole("RecruiterAssistant"))
+    {
+        userRole = "Асистент";
+    }
     
     <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle user-menu" href="#" id="userDropdown" role="button" 

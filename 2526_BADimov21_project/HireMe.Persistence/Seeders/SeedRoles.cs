@@ -15,7 +15,7 @@ public class SeedRoles
         using var scope = serviceProvider.CreateScope();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
         
-        var roles = new[] { "Admin", "HR", "Candidate" };
+        var roles = new[] { "Admin", "HR", "Candidate", "RecruiterAssistant" };
 
         foreach (var role in roles)
         {

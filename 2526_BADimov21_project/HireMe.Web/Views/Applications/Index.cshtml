@@ -71,6 +71,10 @@
                         {
                             <text>Управлявайте кандидатурите за позициите Ви</text>
                         }
+                        else if (Model.CurrentUserRole == "RecruiterAssistant")
+                        {
+                            <text>Разгледайте подадените кандидатури</text>
+                        }
                         else
                         {
                             <text>Управлявай всички кандидатури в системата</text>
@@ -119,7 +123,7 @@
 
                 <div class="collapse material-filter-advanced" id="applicationsAdvancedFilters">
                     <div class="row g-3">
-                        @if (Model.CurrentUserRole == "HR" || Model.CurrentUserRole == "Admin")
+                        @if (Model.CurrentUserRole == "HR" || Model.CurrentUserRole == "Admin" || Model.CurrentUserRole == "RecruiterAssistant")
                         {
                             <div class="col-md-4">
                                 <label asp-for="Filter.JobPositionTitle" class="form-label">По позиция</label>
