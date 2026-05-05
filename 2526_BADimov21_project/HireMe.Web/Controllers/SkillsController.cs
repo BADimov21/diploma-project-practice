@@ -16,13 +16,19 @@ namespace HireMe.Web.Controllers;
 public partial class SkillsController : Controller
 {
     private readonly ISkillService _skillService;
+    private readonly ICandidateService _candidateService;
+    private readonly IJobPositionService _jobPositionService;
     private readonly ILogger<SkillsController> _logger;
 
     public SkillsController(
         ISkillService skillService,
+        ICandidateService candidateService,
+        IJobPositionService jobPositionService,
         ILogger<SkillsController> logger)
     {
         _skillService = skillService;
+        _candidateService = candidateService;
+        _jobPositionService = jobPositionService;
         _logger = logger;
     }
 
@@ -81,6 +87,72 @@ public partial class SkillsController : Controller
             _logger.LogError(ex, "Error loading skills list");
             TempData["ErrorMessage"] = "Грешка при зареждане на уменията.";
             return RedirectToAction("Index", "Home");
+        }
+    }
+    
+    [HttpGet]
+    public IActionResult Details(int id)
+    {
+        try
+        {
+            var skill = _skillService.Get(id).FirstOrDefault();
+            if (skill is null)
+            {
+                TempData["ErrorMessage"] = "Умението не е намерено.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var relatedCandidates = _candidateService.GetAll(new BaseFilter<HireMe.DomainModel.Filters.CandidateFilter>
+                {
+                    Filter = new HireMe.DomainModel.Filters.CandidateFilter
+                    {
+                        SkillIds = new List<int> { id }
+                    }
+                })
+                .OrderBy(c => c.FullName)
+                .Select(c => new SkillRelatedCandidateViewModel
+                {
+                    Id = c.Id,
+                    FullName = c.FullName,
+                    Email = c.Email,
+                    HasCV = c.HasCV
+                })
+                .ToList();
+
+            var relatedPositions = _jobPositionService.GetAll(new BaseFilter<HireMe.DomainModel.Filters.JobPositionFilter>
+                {
+                    Filter = new HireMe.DomainModel.Filters.JobPositionFilter
+                    {
+                        RequiredSkillIds = new List<int> { id }
+                    }
+                })
+                .OrderBy(p => p.Title)
+                .Select(p => new SkillRelatedPositionViewModel
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    IsOpen = p.IsOpen,
+                    CreatedByName = p.CreatedByName
+                })
+                .ToList();
+
+            var viewModel = new SkillDetailsViewModel
+            {
+                Id = skill.Id,
+                Name = skill.Name,
+                CandidatesCount = relatedCandidates.Count,
+                PositionsCount = relatedPositions.Count,
+                RelatedCandidates = relatedCandidates,
+                RelatedPositions = relatedPositions
+            };
+
+            return View(viewModel);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading skill details for ID {Id}", id);
+            TempData["ErrorMessage"] = "Грешка при зареждане на детайлите на умението.";
+            return RedirectToAction(nameof(Index));
         }
     }
 
