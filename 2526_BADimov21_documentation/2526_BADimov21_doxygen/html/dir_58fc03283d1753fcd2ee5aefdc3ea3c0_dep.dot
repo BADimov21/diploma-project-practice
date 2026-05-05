@@ -1,0 +1,21 @@
+digraph "2526_BADimov21_project/HireMe.DomainModel"
+{
+ // LATEX_PDF_SIZE
+  bgcolor="transparent";
+  edge [fontname=Helvetica,fontsize=10,labelfontname=Helvetica,labelfontsize=10];
+  node [fontname=Helvetica,fontsize=10,shape=box,height=0.2,width=0.4];
+  compound=true
+  subgraph clusterdir_5d03b7fa131aba7197c49fbb536362a1 {
+    graph [ bgcolor="#edf0f7", pencolor="grey25", label="2526_BADimov21_project", fontname=Helvetica,fontsize=10 style="filled,dashed", URL="dir_5d03b7fa131aba7197c49fbb536362a1.html",tooltip=""]
+  subgraph clusterdir_58fc03283d1753fcd2ee5aefdc3ea3c0 {
+    graph [ bgcolor="#edf0f7", pencolor="grey25", label="", fontname=Helvetica,fontsize=10 style="filled,bold", URL="dir_58fc03283d1753fcd2ee5aefdc3ea3c0.html",tooltip=""]
+    dir_58fc03283d1753fcd2ee5aefdc3ea3c0 [shape=plaintext, label="HireMe.DomainModel"];
+  dir_c72a1aea9a0bb428eaadfd30e0131b7d [label="Base", fillcolor="#a2b4d6", color="grey25", style="filled", URL="dir_c72a1aea9a0bb428eaadfd30e0131b7d.html",tooltip=""];
+  dir_888ed6f52c82170a8c410075216dfde1 [label="DTOs", fillcolor="#a2b4d6", color="grey25", style="filled", URL="dir_888ed6f52c82170a8c410075216dfde1.html",tooltip=""];
+  dir_6060c4fee8936dae581059b2e8825cef [label="Enums", fillcolor="#a2b4d6", color="grey25", style="filled", URL="dir_6060c4fee8936dae581059b2e8825cef.html",tooltip=""];
+  dir_6964cea67434c6cae953ac3fbd070460 [label="Filters", fillcolor="#a2b4d6", color="grey25", style="filled", URL="dir_6964cea67434c6cae953ac3fbd070460.html",tooltip=""];
+  dir_ff28dd41f6367d7dbebf21d1327a0a1e [label="obj", fillcolor="#a2b4d6", color="grey25", style="filled", URL="dir_ff28dd41f6367d7dbebf21d1327a0a1e.html",tooltip=""];
+  dir_a171e3b1b82b288fa334a99037169e5b [label="Validators", fillcolor="#a2b4d6", color="grey25", style="filled", URL="dir_a171e3b1b82b288fa334a99037169e5b.html",tooltip=""];
+  }
+  }
+}

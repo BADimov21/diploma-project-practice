@@ -1,0 +1,115 @@
+@*
+    Register Page - New user registration form
+    Allows users to create account with email, password, full name, and role selection
+*@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Регистрация";
+    Layout = "_Layout";
+}
+
+<div class="auth-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <img src="~/images/hire-me_logo_no-bg.png" alt="HireMe Logo" width="80" height="80" class="auth-logo mb-3" />
+                        <h1 class="mt-3">Създай акаунт</h1>
+                        <p>Присъедини се към HireMe</p>
+                    </div>
+
+                    <div class="auth-body">
+                        <form asp-controller="Auth" asp-action="Register" method="post">
+                            <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+                            
+                            <div class="mb-3">
+                                <label asp-for="FullName" class="form-label">
+                                    <i class="bi bi-person me-1"></i>Имена
+                                </label>
+                                <input asp-for="FullName" class="form-control" placeholder="Иван Иванов Иванов" 
+                                       autocomplete="name" aria-required="true" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label">
+                                    <i class="bi bi-envelope me-1"></i>Имейл адрес
+                                </label>
+                                <input asp-for="Email" class="form-control" placeholder="your@email.com" 
+                                       autocomplete="username" aria-required="true" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="PhoneNumber" class="form-label">
+                                    <i class="bi bi-telephone me-1"></i>Телефонен номер (по желание)
+                                </label>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="+359 888 123 456" 
+                                       autocomplete="tel" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label">
+                                    <i class="bi bi-lock me-1"></i>Парола
+                                </label>
+                                <input asp-for="Password" class="form-control" type="password" 
+                                       placeholder="Създайте силна парола" autocomplete="new-password" aria-required="true" />
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                                <small class="text-muted d-block mt-1">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Трябва да съдържа поне 8 символа с:
+                                    <ul class="small mb-0 ps-4">
+                                        <li>Поне една голяма буква (A-Z)</li>
+                                        <li>Поне една малка буква (a-z)</li>
+                                        <li>Поне една цифра (0-9)</li>
+                                        <li>Поне един специален символ (!@@#$%^&amp;*...)</li>
+                                    </ul>
+                                </small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label">
+                                    <i class="bi bi-lock-fill me-1"></i>Потвърди паролата
+                                </label>
+                                <input asp-for="ConfirmPassword" class="form-control" type="password" 
+                                       placeholder="Повторете паролата" autocomplete="new-password" aria-required="true" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Role" class="form-label">
+                                    <i class="bi bi-shield-check me-1"></i>Аз съм
+                                </label>
+                                <select asp-for="Role" asp-items="Html.GetEnumSelectList<RegistrationRole>()" class="form-select">
+                                    <option value="">-- Изберете роля --</option>
+                                </select>
+                                <span asp-validation-for="Role" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-person-plus"></i>Създай акаунт
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="auth-footer">
+                        <p class="mb-0">
+                            Вече имате акаунт? 
+                            <a asp-controller="Auth" asp-action="Login" class="fw-bold text-decoration-none">
+                                Влезте тук
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

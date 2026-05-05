@@ -1,0 +1,100 @@
+﻿@*
+    Complete Interview - Form for marking interview as completed and adding notes
+*@
+@model HireMe.Web.Models.ViewModels.CompleteInterviewViewModel
+@{
+    ViewData["Title"] = "Завърши интервюто";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Начало</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Интервюта</a></li>
+            <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.InterviewId">Детайли</a></li>
+            <li class="breadcrumb-item active">Завършване</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-gradient mb-1">
+                <i class="bi bi-check-circle me-2"></i>Завърши интервюто
+            </h1>
+            <p class="text-muted mb-0">Отбележи интервюто като завършено</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">Обобщение</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <div><strong>Кандидат:</strong> @Model.CandidateName</div>
+                        <div><strong>Позиция:</strong> @Model.JobPositionTitle</div>
+                        <div><strong>Насрочено:</strong> @Model.ScheduledAt.ToString("dd-MM-yyyy HH:mm")</div>
+                    </div>
+
+                    <form asp-action="Complete" method="post">
+                        <input type="hidden" asp-for="InterviewId" />
+                        <input type="hidden" asp-for="CandidateName" />
+                        <input type="hidden" asp-for="JobPositionTitle" />
+                        <input type="hidden" asp-for="ScheduledAt" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="CompletedAt" class="form-label">Дата на завършване</label>
+                            <input asp-for="CompletedAt" class="form-control" type="datetime-local" />
+                            <span asp-validation-for="CompletedAt" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label">Бележки</label>
+                            <textarea asp-for="Notes" class="form-control" rows="6" required 
+                                      placeholder="Въведете бележки, обратна връзка, силни страни на кандидата..."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                            <div class="form-text">Бележките са задължителни при завършване.</div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            След отбелязване като завършено, не може да се редактира.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <a asp-action="Details" asp-route-id="@Model.InterviewId" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Отказ
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Отбележи като завършено
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+    </style>
+}
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

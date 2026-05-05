@@ -1,0 +1,6 @@
+var namespace_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates =
+[
+    [ "AddCandidateSkillRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_add_candidate_skill_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_add_candidate_skill_request" ],
+    [ "CreateCandidateRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_create_candidate_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_create_candidate_request" ],
+    [ "UpdateCandidateRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_update_candidate_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_update_candidate_request" ]
+];

@@ -1,0 +1,151 @@
+﻿@*
+    Schedule Interview - Form for creating new interview with date, time, interviewer, and application
+*@
+@model HireMe.Web.Models.ViewModels.CreateInterviewViewModel
+@{
+    ViewData["Title"] = "Насрочи интервю";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Начало</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Интервюта</a></li>
+            <li class="breadcrumb-item active">Насрочи интервю</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-gradient mb-1">
+                <i class="bi bi-calendar-plus me-2"></i>Насрочи интервю
+            </h1>
+            <p class="text-muted mb-0">Насрочи ново интервю</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">Информация за интервюто</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+
+                        @if (Model.ApplicationId > 0)
+                        {
+                            <input type="hidden" asp-for="ApplicationId" />
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Насрочване за <strong>@Model.CandidateName</strong> - <strong>@Model.JobPositionTitle</strong>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label asp-for="ApplicationId" class="form-label">Кандидатура</label>
+                                <input type="text"
+                                       class="form-control mb-2"
+                                       id="applicationFilter"
+                                       placeholder="Търсете по кандидат или позиция..."
+                                       autocomplete="off" />
+                                <select asp-for="ApplicationId" class="form-select" id="applicationSelect" size="8">
+                                    <option value="">-- Изберете кандидатура --</option>
+                                    @foreach (var app in Model.AvailableApplications)
+                                    {
+                                        <option value="@app.Id" data-search="@app.Display">@app.Display</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ApplicationId" class="text-danger small"></span>
+                                <small class="form-text text-muted">Започнете да пишете, за да филтрирате списъка.</small>
+                            </div>
+                        }
+
+                        <div class="alert alert-info mb-3">
+                            <i class="bi bi-person-check me-2"></i>
+                            <strong>Забележка:</strong> Ще бъдете зададени автоматично като интервюиращ.
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ScheduledAt" class="form-label">Насрочена дата и час</label>
+                            <input asp-for="ScheduledAt" class="form-control" type="datetime-local" />
+                            <span asp-validation-for="ScheduledAt" class="text-danger small"></span>
+                            <div class="form-text">Интервюто трябва да е в бъдеще.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label">Бележки</label>
+                            <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Добавете бележки..."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Отказ
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-calendar-check"></i> Насрочи интервю
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+    </style>
+}
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const filterInput = document.getElementById('applicationFilter');
+            const applicationSelect = document.getElementById('applicationSelect');
+
+            if (!filterInput || !applicationSelect) {
+                return;
+            }
+
+            const options = Array.from(applicationSelect.options).slice(1);
+
+            filterInput.addEventListener('input', function () {
+                const query = filterInput.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                options.forEach(function (option) {
+                    const matches = !query || (option.dataset.search || option.textContent || '').toLowerCase().includes(query);
+                    option.hidden = !matches;
+                    option.disabled = !matches;
+                    if (matches) {
+                        visibleCount++;
+                    }
+                });
+
+                const selectedOption = applicationSelect.options[applicationSelect.selectedIndex];
+                if (selectedOption && selectedOption.hidden) {
+                    applicationSelect.value = '';
+                }
+
+                if (visibleCount === 0) {
+                    applicationSelect.value = '';
+                }
+            });
+        });
+    </script>
+}

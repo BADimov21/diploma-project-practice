@@ -1,0 +1,84 @@
+@*
+    Edit Job Position - Form for editing job position title, description, and required skills
+*@
+@model HireMe.Web.Models.ViewModels.EditJobPositionViewModel
+@{
+    ViewData["Title"] = "Редактирай работна позиция";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil me-2"></i>Редактирай работна позиция
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Текущо заглавие:</strong> @Model.CurrentTitle<br />
+                        <strong>Статус:</strong> @(Model.CurrentIsOpen ? "Отворена" : "Архивирана")
+                    </div>
+
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CurrentTitle" />
+                        <input type="hidden" asp-for="CurrentIsOpen" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">Заглавие</label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Описание</label>
+                            <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Статус на позицията</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="IsOpen" value="true" 
+                                       id="isOpenTrue" @(Model.IsOpen == true ? "checked" : "") />
+                                <label class="form-check-label" for="isOpenTrue">
+                                    <span class="badge bg-success">Отворена</span> - Приема кандидатури
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="IsOpen" value="false" 
+                                       id="isOpenFalse" @(Model.IsOpen == false ? "checked" : "") />
+                                <label class="form-check-label" for="isOpenFalse">
+                                    <span class="badge bg-secondary">Архивирана</span> - Не приема кандидатури
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Забележка:</strong> За да промените изисквани умения, моля създайте нова позиция. 
+                            Промяната на умения на съществуващи позиции може да засегне текущи кандидатури.
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i>Отказ
+                            </a>
+                            <button type="submit" class="btn btn-info">
+                                <i class="bi bi-check-circle"></i>Запази промените
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

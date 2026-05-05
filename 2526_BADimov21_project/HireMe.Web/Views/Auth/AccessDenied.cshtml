@@ -1,0 +1,15 @@
+@*
+    Access Denied - Error page displayed when user tries to access a resource without proper permissions
+*@
+@{
+    ViewData["Title"] = "Достъпът е отказан";
+}
+
+<header>
+    <h1 class="text-danger">Достъпът е отказан</h1>
+    <p class="text-danger">Нямате достъп до този ресурс.</p>
+</header>
+
+<div class="mt-4">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Обратно към началото</a>
+</div>

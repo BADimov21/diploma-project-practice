@@ -1,0 +1,174 @@
+@*
+    Create Skill - Form for creating a new skill in the system
+*@
+@model HireMe.Web.Models.ViewModels.CreateSkillViewModel
+@{
+    ViewData["Title"] = "Добави умение";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Умения</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Добави умение</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold text-gradient mb-1">
+                <i class="bi bi-plus-circle me-2"></i>Добави ново умение
+            </h1>
+            <p class="text-muted">Създайте ново умение за позиции и кандидати</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-gear me-2"></i>Детайли
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+
+                        <!-- Skill Name -->
+                        <div class="mb-4">
+                            <label asp-for="Name" class="form-label fw-bold">
+                                <i class="bi bi-tag me-2"></i>Име на умението
+                            </label>
+                            <input asp-for="Name" class="form-control" placeholder="напр. C#, JavaScript, Project Management..." required />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                            <small class="form-text text-muted">Въведете уникално име на умение (макс. 100 символа)</small>
+                        </div>
+
+                        <!-- Examples -->
+                        <div class="mb-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title mb-3">
+                                        <i class="bi bi-lightbulb me-2"></i>Примери за умения
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <strong>Технически умения:</strong>
+                                            <ul class="mt-2 mb-3">
+                                                <li>C#</li>
+                                                <li>JavaScript</li>
+                                                <li>ASP.NET Core</li>
+                                                <li>React</li>
+                                                <li>SQL Server</li>
+                                                <li>Azure</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Меки умения:</strong>
+                                            <ul class="mt-2 mb-3">
+                                                <li>Лидерство</li>
+                                                <li>Комуникация</li>
+                                                <li>Екипна работа</li>
+                                                <li>Решаване на проблеми</li>
+                                                <li>Управление на времето</li>
+                                                <li>Критично мислене</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Добави умение
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Отказ
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Info Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-info-circle me-2"></i>За уменията
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>Уменията се използват за:</p>
+                    <ul class="mb-3">
+                        <li class="mb-2">Дефиниране на изискванията за позиции</li>
+                        <li class="mb-2">Съпоставяне на кандидати с подходящи позиции</li>
+                        <li class="mb-2">Проследяване на квалификациите на кандидатите</li>
+                        <li class="mb-2">Филтриране и търсене в системата</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Guidelines Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-list-check me-2"></i>Насоки
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li class="mb-2">Използвай ясни и конкретни имена</li>
+                        <li class="mb-2">Избягвай дублирания (провери съществуващите умения)</li>
+                        <li class="mb-2">Използвай стандартна терминология при възможност</li>
+                        <li class="mb-2">Обмисли групиране на свързани технологии</li>
+                        <li class="mb-2">Държ имената кратки и разпознаваеми</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Important Notes -->
+            <div class="card shadow-sm border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Важно
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <small>
+                        <ul class="mb-0 ps-3">
+                            <li class="mb-2">Имената на уменията трябва да са уникални</li>
+                            <li class="mb-2">Веднъж създадени, уменията не могат да се редактират (само изтриват)</li>
+                            <li class="mb-2">Умения в употреба не могат да се изтриват</li>
+                        </ul>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+    </style>
+}

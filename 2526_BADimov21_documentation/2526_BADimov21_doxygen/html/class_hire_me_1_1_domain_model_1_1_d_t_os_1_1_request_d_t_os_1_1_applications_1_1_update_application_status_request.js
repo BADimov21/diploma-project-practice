@@ -1,0 +1,4 @@
+var class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_applications_1_1_update_application_status_request =
+[
+    [ "Status", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_applications_1_1_update_application_status_request.html#a0263a0da5fbd7302df4488bba6578bfe", null ]
+];

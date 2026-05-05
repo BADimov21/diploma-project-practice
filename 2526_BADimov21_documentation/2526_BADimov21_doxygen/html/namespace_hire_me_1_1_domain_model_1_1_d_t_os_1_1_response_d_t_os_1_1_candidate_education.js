@@ -1,0 +1,4 @@
+var namespace_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_candidate_education =
+[
+    [ "CandidateEducationResponse", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_candidate_education_1_1_candidate_education_response.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_candidate_education_1_1_candidate_education_response" ]
+];

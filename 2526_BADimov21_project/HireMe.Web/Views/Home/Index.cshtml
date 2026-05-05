@@ -1,0 +1,305 @@
+﻿@*
+    Home Page - Main landing page of the HireMe application
+    Displays welcome message, quick statistics, and action buttons based on user role
+*@
+@{
+    ViewData["Title"] = "Начална страница";
+}
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-7">
+                @if (User.Identity?.IsAuthenticated == true && ViewBag.UserFullName != null)
+                {
+                    <h1 class="display-3 fw-bold text-white mb-4">Добре дошли, @ViewBag.UserFullName</h1>
+                    <p class="lead text-white mb-4">Готови ли сте да продължите набирането?</p>
+                }
+                else
+                {
+                    <h1 class="display-3 fw-bold text-white mb-4">Добре дошли в HireMe</h1>
+                    <p class="lead text-white mb-4">Модерна система за управление на наемането за ефективно набиране на кандидати</p>
+                }
+                <div class="d-flex gap-3 flex-wrap">
+                    <a asp-controller="JobPositions" asp-action="Index" class="btn btn-light btn-lg shadow">
+                        <i class="bi bi-briefcase me-2"></i>Разгледайте позиции
+                    </a>
+                    @if (User.IsInRole("HR") || User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Candidates" asp-action="Index" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-people me-2"></i>Вижте кандидати
+                        </a>
+                    }
+                    else if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Auth" asp-action="Register" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-person-plus me-2"></i>Регистрирай се
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <div class="hero-logo-container">
+                    <img src="~/images/hire-me_logo-full_no-bg.png" alt="HireMe Logo" class="hero-logo img-fluid" style="max-width: 280px;" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold display-5 mb-3">Ключови функции</h2>
+        @if (User.IsInRole("Candidate"))
+        {
+            <p class="text-muted">Всичко, от което се нуждаете, за да намерите мечтаната работа</p>
+        }
+        else if (User.IsInRole("Admin"))
+        {
+            <p class="text-muted">Пълен административен контрол над системата за набиране</p>
+        }
+        else if (User.IsInRole("HR"))
+        {
+            <p class="text-muted">Всичко, от което се нуждаете, за да управлявате процеса на набиране</p>
+        }
+        else
+        {
+            <p class="text-muted">Разгледайте нашата мощна платформа за управление на набирането</p>
+        }
+    </div>
+    <div class="row g-4">
+        @if (User.IsInRole("Candidate"))
+        {
+            <!-- Candidate Features -->
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-briefcase-fill text-success"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Разгледайте позиции</h5>
+                        <p class="card-text text-muted">Разгледайте актуалните работни позиции и намерете възможности, подходящи за Вас.</p>
+                        <a asp-controller="JobPositions" asp-action="Index" class="btn btn-success mt-3">
+                            Вижте позиции <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-file-earmark-text-fill text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Моите кандидатури</h5>
+                        <p class="card-text text-muted">Следете кандидатурите си, вижте насрочените интервюта и проверявайте статусите.</p>
+                        <a asp-controller="Applications" asp-action="Index" class="btn btn-primary mt-3">
+                            Вижте кандидатурите <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-person-circle text-info"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Моят профил</h5>
+                        <p class="card-text text-muted">Актуализирайте профила си, качете CV, управлявайте уменията и поддържайте информацията си.</p>
+                        <a asp-controller="Candidates" asp-action="Edit" class="btn btn-info text-white mt-3">
+                            Редактирайте профила <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (User.IsInRole("Admin"))
+        {
+            <!-- Admin Features -->
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-person-gear text-danger"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Управление на потребители</h5>
+                        <p class="card-text text-muted">Управлявайте системните потребители, задавайте роли и контролирайте акаунтите.</p>
+                        <a asp-controller="Users" asp-action="Index" class="btn btn-danger mt-3">
+                            Управлявайте потребители <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-gear-fill text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Управление на умения</h5>
+                        <p class="card-text text-muted">Добавяйте, редактирайте и изтривайте умения. Пълен контрол върху базата от умения.</p>
+                        <a asp-controller="Skills" asp-action="Index" class="btn btn-primary mt-3">
+                            Управлявайте умения <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-shield-check text-success"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Пълен достъп до системата</h5>
+                        <p class="card-text text-muted">Пълен контрол върху позиции, кандидати, ревюта, интервюта и анализи.</p>
+                        <a asp-controller="Analytics" asp-action="Dashboard" class="btn btn-success mt-3">
+                            Вижте таблото <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (User.IsInRole("HR"))
+        {
+            <!-- HR Features -->
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-people-fill text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Управлявайте кандидати</h5>
+                        <p class="card-text text-muted">Вижте и управлявайте кандидатури, следете напредъка и преглеждайте профилите.</p>
+                        <a asp-controller="Candidates" asp-action="Index" class="btn btn-primary mt-3">
+                            Вижте кандидати <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-briefcase-fill text-success"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Работни позиции</h5>
+                        <p class="card-text text-muted">Създавайте, редактирайте и управлявайте позиции. Следете кандидатурите.</p>
+                        <a asp-controller="JobPositions" asp-action="Index" class="btn btn-success mt-3">
+                            Вижте позиции <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-graph-up-arrow text-info"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Анализи</h5>
+                        <p class="card-text text-muted">Вижте статистики за набирането, тенденции и показатели за ефективност.</p>
+                        <a asp-controller="Analytics" asp-action="Dashboard" class="btn btn-info text-white mt-3">
+                            Вижте анализи <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Guest Features -->
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-briefcase-fill text-success"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Разгледайте позиции</h5>
+                        <p class="card-text text-muted">Разгледайте актуалните позиции и открийте възможности във Вашата сфера.</p>
+                        <a asp-controller="JobPositions" asp-action="Index" class="btn btn-success mt-3">
+                            Вижте позиции <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-person-plus-fill text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Създайте акаунт</h5>
+                        <p class="card-text text-muted">Регистрирайте се като кандидат или ЧР и започнете да използвате платформата.</p>
+                        <a asp-controller="Auth" asp-action="Register" class="btn btn-primary mt-3">
+                            Регистрирайте се <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon-wrapper mb-4">
+                            <i class="bi bi-box-arrow-in-right text-info"></i>
+                        </div>
+                        <h5 class="card-title fw-bold mb-3">Вход</h5>
+                        <p class="card-text text-muted">Вече имате акаунт? Влезте, за да достъпите таблото и кандидатурите си.</p>
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-info text-white mt-3">
+                            Вход <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Quick Stats Section -->
+@if (User.IsInRole("HR") || User.IsInRole("Admin"))
+{
+    <div class="bg-light py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </div>
+                        <h3 class="fw-bold mt-3 mb-1">Активни позиции</h3>
+                        <p class="text-muted mb-0">Следете отворени позиции</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <h3 class="fw-bold mt-3 mb-1">Кандидати</h3>
+                        <p class="text-muted mb-0">Управлявайте кандидатури</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                        <h3 class="fw-bold mt-3 mb-1">Интервюта</h3>
+                        <p class="text-muted mb-0">Насрочвай срещи</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-icon">
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                        <h3 class="fw-bold mt-3 mb-1">Ревюта</h3>
+                        <p class="text-muted mb-0">Оценявай кандидати</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

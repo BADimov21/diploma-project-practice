@@ -1,0 +1,14 @@
+var _job_position_view_models_8cs =
+[
+    [ "HireMe.Web.Models.ViewModels.CreateJobPositionViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_create_job_position_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_create_job_position_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.EditJobPositionViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_edit_job_position_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_edit_job_position_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.JobPositionDetailsViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_details_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_details_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.JobPositionIndexViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_index_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_index_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.JobPositionListItemViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_list_item_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_list_item_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.JobPositionFilterViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_filter_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_filter_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.JobPositionSkillViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_skill_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_skill_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.SkillSelectionViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_skill_selection_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_skill_selection_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.PaginationViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_pagination_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_pagination_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.JobPositionApplyViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_apply_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_job_position_apply_view_model" ],
+    [ "HireMe.Web.Models.ViewModels.UserSelectionViewModel", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_user_selection_view_model.html", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_user_selection_view_model" ]
+];

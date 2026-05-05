@@ -1,0 +1,4 @@
+var _conversion_rate_response_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.ResponseDTOs.Analytics.ConversionRateResponse", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_analytics_1_1_conversion_rate_response.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_analytics_1_1_conversion_rate_response" ]
+];

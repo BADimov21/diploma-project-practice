@@ -1,0 +1,299 @@
+﻿@*
+    Edit Review - Form for editing application review score and comments
+*@
+@model HireMe.Web.Models.ViewModels.EditReviewViewModel
+@{
+    ViewData["Title"] = "Редактирай ревюто";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Ревюта</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">Ревю #@Model.Id</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Редактиране</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold text-gradient mb-1">
+                <i class="bi bi-pencil-square me-2"></i>Редактирай ревюто
+            </h1>
+            <p class="text-muted">Актуализирайте оценката и коментарите</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-pencil-square me-2"></i>Детайли
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+
+                        <!-- Application (Read-only) -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-file-earmark-text me-2"></i>Кандидатура
+                            </label>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">Кандидат</small>
+                                            <strong>@(Model.CandidateName ?? "Unknown")</strong>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">Позиция</small>
+                                            <strong>@(Model.JobPositionTitle ?? "N/A")</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Не можете да смените кандидатурата за ревюто</small>
+                        </div>
+
+                        <!-- Score Selection -->
+                        <div class="mb-4">
+                            <label asp-for="Score" class="form-label fw-bold">
+                                <i class="bi bi-star-fill me-2"></i>Оценка (1-10)
+                            </label>
+                            <input asp-for="Score" type="range" class="form-range" min="1" max="10" step="1" oninput="updateScoreDisplay(this.value)" />
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div>
+                                    <div class="score-display" id="scoreDisplay">
+                                        <span class="score-number" id="scoreNumber">@Model.Score</span>
+                                        <span class="score-max">/10</span>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold" id="scoreDescription"></div>
+                                    <small class="text-muted">Преместете плъзгача за оценка</small>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Score" class="text-danger"></span>
+                        </div>
+
+                        <!-- Score Guide -->
+                        <div class="mb-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title mb-3">
+                                        <i class="bi bi-info-circle me-2"></i>Ръководство за оценки
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <ul class="list-unstyled mb-2">
+                                                <li class="mb-2">
+                                                    <span class="badge bg-success">10</span> Изключителен - Изключителен кандидат
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-success">9</span> Отличен - Силно препоръчан
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-success">8</span> Много добър - Силен кандидат
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-primary">7</span> Добър - Препоръчан
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-primary">6</span> Над средното - Разгледай
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <ul class="list-unstyled mb-2">
+                                                <li class="mb-2">
+                                                    <span class="badge bg-warning text-dark">5</span> Среден - Отговаря на минималните изисквания
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-warning text-dark">4</span> Под средното - Има притеснения
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-danger">3</span> Слаб - Значителни притеснения
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-danger">2</span> Много слаб - Сериозни притеснения
+                                                </li>
+                                                <li class="mb-2">
+                                                    <span class="badge bg-danger">1</span> Неприемлив - Отхвърли
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comments -->
+                        <div class="mb-4">
+                            <label asp-for="Comment" class="form-label fw-bold">
+                                <i class="bi bi-chat-left-text me-2"></i>Коментари (по желание)
+                            </label>
+                            <textarea asp-for="Comment" class="form-control" rows="6" placeholder="Добавете коментари..."></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                            <small class="form-text text-muted">Актуализирайте или добавете обратна връзка</small>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Запази промените
+                            </button>
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Отказ
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Review Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-info-circle me-2"></i>Информация за ревюто
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">ИД на ревюто</small>
+                        <strong>#@Model.Id</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Прегледано на</small>
+                        <strong>@Model.ReviewedAt.ToString("dd-MM-yyyy")</strong>
+                        <div class="text-muted small">@Model.ReviewedAt.ToString("HH:mm")</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">ИД на кандидатурата</small>
+                        <strong>#@Model.ApplicationId</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-lightbulb me-2"></i>Съвети за редактиране
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li class="mb-2">Прегледайте оригиналната си оценка преди промени</li>
+                        <li class="mb-2">Помислете дали нова информация налага промяна на оценката</li>
+                        <li class="mb-2">Актуализирайте коментарите с нови наблюдения</li>
+                        <li class="mb-2">Бъдете последователни с ръководството за оценки</li>
+                        <li class="mb-2">Промените ви ще бъдат записани незабавно</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-lightning me-2"></i>Бързи действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-eye"></i> Вижте детайлите на ревюто
+                        </a>
+                        <a asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-file-text"></i> Вижте кандидатурата
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function updateScoreDisplay(value) {
+            const scoreNumber = document.getElementById('scoreNumber');
+            const scoreDescription = document.getElementById('scoreDescription');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            
+            scoreNumber.textContent = value;
+            
+            // Update description and color
+            const descriptions = {
+                10: { text: 'Изключителен', class: 'bg-success' },
+                9: { text: 'Отличен', class: 'bg-success' },
+                8: { text: 'Много добър', class: 'bg-success' },
+                7: { text: 'Добър', class: 'bg-primary' },
+                6: { text: 'Над средното', class: 'bg-primary' },
+                5: { text: 'Среден', class: 'bg-warning' },
+                4: { text: 'Под средното', class: 'bg-warning' },
+                3: { text: 'Слаб', class: 'bg-danger' },
+                2: { text: 'Много слаб', class: 'bg-danger' },
+                1: { text: 'Неприемлив', class: 'bg-danger' }
+            };
+            
+            const info = descriptions[value];
+            scoreDescription.textContent = info.text;
+            
+            // Remove all badge classes
+            scoreDisplay.className = 'score-display ' + info.class;
+        }
+        
+        // Initialize with current value
+        document.addEventListener('DOMContentLoaded', function() {
+            const scoreInput = document.querySelector('input[type="range"]');
+            updateScoreDisplay(scoreInput.value);
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+        .score-display {
+            display: inline-flex;
+            align-items: baseline;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .score-display .score-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .score-display .score-max {
+            font-size: 1rem;
+            margin-left: 0.25rem;
+        }
+        .form-range::-webkit-slider-thumb {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+        }
+        .form-range::-moz-range-thumb {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+        }
+    </style>
+}

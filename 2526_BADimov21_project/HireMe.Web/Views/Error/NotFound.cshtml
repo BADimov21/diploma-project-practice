@@ -1,0 +1,61 @@
+@*
+    404 Not Found - Error page displayed when requested resource does not exist
+*@
+@{
+    ViewData["Title"] = "Страницата не е намерена";
+}
+
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8 text-center">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <!-- Error Icon -->
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 6rem;"></i>
+                    </div>
+
+                    <!-- Error Code -->
+                    <h1 class="display-1 fw-bold text-primary mb-3">404</h1>
+
+                    <!-- Error Title -->
+                    <h2 class="h3 mb-3">Страницата не е намерена</h2>
+
+                    <!-- Error Description -->
+                    <p class="text-muted mb-4">
+                        Съжаляваме, страницата, която търсите, не съществува или е преместена.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+                            <i class="bi bi-house-door-fill me-2"></i>Към началото
+                        </a>
+                        <button onclick="history.back()" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>Обратно
+                        </button>
+                    </div>
+
+                    <!-- Helpful Links -->
+                    <div class="mt-5 pt-4 border-top">
+                        <h6 class="text-muted mb-3">Може да искате да посетите:</h6>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a asp-controller="JobPositions" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-briefcase-fill me-1"></i>Работни позиции
+                            </a>
+                            @if (User.IsInRole("HR") || User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Candidates" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-people-fill me-1"></i>Кандидати
+                                </a>
+                                <a asp-controller="Applications" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-earmark-text-fill me-1"></i>Кандидатури
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

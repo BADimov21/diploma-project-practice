@@ -1,0 +1,391 @@
+﻿@*
+    Interviews Index - Lists all scheduled interviews with filtering options
+    Allows HR/Admin to schedule, edit, and complete interviews
+*@
+@model HireMe.Web.Models.ViewModels.InterviewsIndexViewModel
+@{
+    ViewData["Title"] = "Интервюта";
+
+    string BuildPageUrl(int pageNumber)
+    {
+        var queryParams = new List<KeyValuePair<string, string?>>
+        {
+            new("page", pageNumber.ToString()),
+            new("pageSize", Model.Pagination.PageSize.ToString())
+        };
+
+        if (!string.IsNullOrWhiteSpace(Model.Filter.SearchTerm))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("SearchTerm", Model.Filter.SearchTerm));
+        }
+
+        if (Model.Filter.ApplicationId.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("ApplicationId", Model.Filter.ApplicationId.Value.ToString()));
+        }
+
+        if (Model.Filter.ScheduledAfter.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("ScheduledAfter", Model.Filter.ScheduledAfter.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (Model.Filter.ScheduledBefore.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("ScheduledBefore", Model.Filter.ScheduledBefore.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (!string.IsNullOrWhiteSpace(Model.Filter.Status))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("Status", Model.Filter.Status));
+        }
+
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action(nameof(Index), "Interviews")!, queryParams);
+    }
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div class="mb-3 mb-md-0">
+                    <h1 class="display-5 fw-bold text-gradient mb-1">
+                        <i class="bi bi-calendar-event-fill me-2"></i>Интервюта
+                    </h1>
+                    <p class="text-muted mb-0">Насрочвайте и управлявайте интервюта</p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-primary fs-6">@Model.TotalCount Общо</span>
+                    <span class="badge bg-info fs-6">@Model.UpcomingCount Предстоящи</span>
+                    <span class="badge bg-success fs-6">@Model.CompletedCount Завършени</span>
+                    <a asp-action="Create" class="btn btn-primary ms-2">
+                        <i class="bi bi-plus-circle"></i> Насрочи интервю
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card shadow-sm material-filter-card mb-4">
+        <div class="card-header bg-gradient">
+            <h5 class="mb-0 text-white">
+                <i class="bi bi-funnel-fill me-2"></i>Филтриране
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="material-filter-shell">
+                <div class="material-filter-primary">
+                    <div>
+                        <label asp-for="Filter.SearchTerm" class="form-label">Търсене</label>
+                        @if (Model.CurrentUserRole == "Admin")
+                        {
+                            <input asp-for="Filter.SearchTerm" class="form-control" placeholder="Кандидат, интервюиращ, бележка..." />
+                        }
+                        else
+                        {
+                            <input asp-for="Filter.SearchTerm" class="form-control" placeholder="Кандидат, бележка..." />
+                        }
+                    </div>
+                    <button type="button"
+                            class="btn btn-outline-secondary material-filter-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#interviewsAdvancedFilters"
+                            aria-expanded="false"
+                            aria-controls="interviewsAdvancedFilters">
+                        <i class="bi bi-sliders2 me-1"></i>
+                        <span class="filter-toggle-text">Покажи допълнителни филтри</span>
+                        <i class="bi bi-chevron-down filter-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="collapse material-filter-advanced" id="interviewsAdvancedFilters">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Filter.Status" class="form-label">Статус</label>
+                            <select asp-for="Filter.Status" class="form-select">
+                                <option value="">Всички</option>
+                                <option value="Upcoming">Предстоящи</option>
+                                <option value="Past">Просрочени</option>
+                                <option value="Completed">Завършени</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Filter.ScheduledAfter" class="form-label">Насрочено след</label>
+                            <input asp-for="Filter.ScheduledAfter" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Filter.ScheduledBefore" class="form-label">Насрочено преди</label>
+                            <input asp-for="Filter.ScheduledBefore" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-filter-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Изчисти филтри
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Приложи филтри
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Interviews List -->
+    @if (Model.Interviews.Any())
+    {
+        if (User.IsInRole("HR") || User.IsInRole("Admin"))
+        {
+            <form asp-action="BulkAction" method="post" class="mb-4">
+                @Html.AntiForgeryToken()
+                <div class="bulk-action-toolbar mb-3">
+                    <div>
+                        <div class="fw-semibold">Групови действия върху интервюта</div>
+                        <div class="text-muted small">Изберете интервюта и ги приключете или изтрийте наведнъж.</div>
+                    </div>
+                    <div class="bulk-action-controls d-flex flex-wrap gap-2 align-items-end justify-content-end">
+                        <div class="bulk-action-field bulk-action-choice">
+                            <label class="form-label" for="bulkAction">Действие</label>
+                            <select class="form-select" id="bulkAction" name="bulkAction">
+                                <option value="complete">Приключи</option>
+                                <option value="delete">Изтрий</option>
+                            </select>
+                        </div>
+                        <div class="bulk-action-field bulk-action-notes">
+                            <label class="form-label" for="bulkNotes">Бележки</label>
+                            <textarea class="form-control" id="bulkNotes" name="bulkNotes" rows="2" placeholder="По избор"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle me-1"></i>Приложи действие
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    @foreach (var interview in Model.Interviews.OrderBy(i => i.ScheduledAt))
+                    {
+                        <div class="col-12 mb-3">
+                            <div class="card shadow-sm h-100 hover-lift @(interview.IsPast && !interview.IsCompleted ? "border-warning" : "")">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <!-- Date/Time -->
+                                        <div class="col-md-2">
+                                            <div class="text-center">
+                                                <input class="form-check-input mb-2" type="checkbox" name="selectedInterviewIds" value="@interview.Id" aria-label="Избери интервюто за @interview.CandidateName" />
+                                                <div class="fw-bold">@interview.ScheduledAt.ToString("dd-MM-yyyy")</div>
+                                                <div class="fw-bold mt-2">@interview.ScheduledAt.ToString("HH:mm")</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Candidate & Position -->
+                                        <div class="col-md-3">
+                                            <h5 class="card-title mb-1">
+                                                <i class="bi bi-person-circle me-2"></i>@interview.CandidateName
+                                            </h5>
+                                            <p class="text-muted small mb-0">
+                                                <i class="bi bi-briefcase me-1"></i>@interview.JobPositionTitle
+                                            </p>
+                                        </div>
+
+                                        <!-- Interviewer -->
+                                        <div class="col-md-2">
+                                            <div class="text-muted small">Интервюиращ</div>
+                                            <div class="fw-bold">@interview.InterviewerName</div>
+                                        </div>
+
+                                        <!-- Status -->
+                                        <div class="col-md-2">
+                                            <span class="badge @interview.StatusBadgeClass fs-6">
+                                                @interview.StatusText
+                                            </span>
+                                            @if (interview.IsCompleted)
+                                            {
+                                                <div class="text-muted small mt-1">
+                                                    Завършено: @interview.CompletedAt?.ToString("dd-MM-yyyy")
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <!-- Notes Preview -->
+                                        <div class="col-md-2">
+                                            @if (!string.IsNullOrEmpty(interview.Notes))
+                                            {
+                                                <div class="text-muted small">
+                                                    <i class="bi bi-sticky me-1"></i>
+                                                    @(interview.Notes.Length > 50 ? interview.Notes.Substring(0, 50) + "..." : interview.Notes)
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="text-muted small">
+                                                    <i class="bi bi-sticky me-1"></i>Без бележки
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <!-- Actions -->
+                                        <div class="col-md-1 text-end">
+                                            <a asp-action="Details" asp-route-id="@interview.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Виж
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var interview in Model.Interviews.OrderBy(i => i.ScheduledAt))
+                {
+                    <div class="col-12 mb-3">
+                        <div class="card shadow-sm h-100 hover-lift @(interview.IsPast && !interview.IsCompleted ? "border-warning" : "")">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <!-- Date/Time -->
+                                    <div class="col-md-2">
+                                        <div class="text-center">
+                                            <div class="fw-bold">@interview.ScheduledAt.ToString("dd-MM-yyyy")</div>
+                                            <div class="fw-bold mt-2">@interview.ScheduledAt.ToString("HH:mm")</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Candidate & Position -->
+                                    <div class="col-md-3">
+                                        <h5 class="card-title mb-1">
+                                            <i class="bi bi-person-circle me-2"></i>@interview.CandidateName
+                                        </h5>
+                                        <p class="text-muted small mb-0">
+                                            <i class="bi bi-briefcase me-1"></i>@interview.JobPositionTitle
+                                        </p>
+                                    </div>
+
+                                    <!-- Interviewer -->
+                                    <div class="col-md-2">
+                                        <div class="text-muted small">Интервюиращ</div>
+                                        <div class="fw-bold">@interview.InterviewerName</div>
+                                    </div>
+
+                                    <!-- Status -->
+                                    <div class="col-md-2">
+                                        <span class="badge @interview.StatusBadgeClass fs-6">
+                                            @interview.StatusText
+                                        </span>
+                                        @if (interview.IsCompleted)
+                                        {
+                                            <div class="text-muted small mt-1">
+                                                Завършено: @interview.CompletedAt?.ToString("dd-MM-yyyy")
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Notes Preview -->
+                                    <div class="col-md-2">
+                                        @if (!string.IsNullOrEmpty(interview.Notes))
+                                        {
+                                            <div class="text-muted small">
+                                                <i class="bi bi-sticky me-1"></i>
+                                                @(interview.Notes.Length > 50 ? interview.Notes.Substring(0, 50) + "..." : interview.Notes)
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-muted small">
+                                                <i class="bi bi-sticky me-1"></i>Без бележки
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="col-md-1 text-end">
+                                        <a asp-action="Details" asp-route-id="@interview.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Виж
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-calendar-x display-1 text-muted"></i>
+                </div>
+                <h4 class="text-muted mb-3">Няма насрочени интервюта</h4>
+                <p class="text-muted">
+                    Няма насрочени интервюта, отговарящи на критериите.
+                </p>
+                <a asp-action="Create" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle"></i> Насрочи първо интервю
+                </a>
+            </div>
+        </div>
+    }
+
+    @if (Model.Pagination.TotalPages > 1)
+    {
+        var paginationRouteData = new Dictionary<string, string>
+        {
+            ["SearchTerm"] = Model.Filter.SearchTerm ?? "",
+            ["ApplicationId"] = Model.Filter.ApplicationId?.ToString() ?? "",
+            ["ScheduledAfter"] = Model.Filter.ScheduledAfter?.ToString("yyyy-MM-dd") ?? "",
+            ["ScheduledBefore"] = Model.Filter.ScheduledBefore?.ToString("yyyy-MM-dd") ?? "",
+            ["Status"] = Model.Filter.Status ?? "",
+            ["pageSize"] = Model.Pagination.PageSize.ToString()
+        };
+
+        <nav aria-label="Interviews pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(!Model.Pagination.HasPrevious ? "disabled" : "")">
+                    <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage - 1)">Предишна</a>
+                </li>
+
+                @for (int i = 1; i <= Model.Pagination.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Pagination.CurrentPage ? "active" : "")">
+                        <a class="page-link" href="@BuildPageUrl(i)">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(!Model.Pagination.HasNext ? "disabled" : "")">
+                    <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage + 1)">Следваща</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .hover-lift {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+    </style>
+}

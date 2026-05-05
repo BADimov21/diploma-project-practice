@@ -1,0 +1,259 @@
+﻿@*
+    Interview Details - Displays complete interview information
+    Shows scheduled date, interviewer, candidate, application, and completion notes
+*@
+@model HireMe.Web.Models.ViewModels.InterviewDetailsViewModel
+@{
+    ViewData["Title"] = "Детайли на интервюто";
+}
+
+<div class="container-fluid py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Начало</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Интервюта</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Детайли</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold text-gradient mb-1">
+                        <i class="bi bi-calendar-event-fill me-2"></i>Детайли на интервюто
+                    </h1>
+                </div>
+                <div>
+                    <span class="badge @(Model.IsCompleted ? "bg-success" : (Model.IsUpcoming ? "bg-primary" : "bg-warning")) fs-4">
+                        @(Model.IsCompleted ? "Завършено" : (Model.IsUpcoming ? "Предстоящо" : "Просрочено"))
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Schedule Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-clock-fill me-2"></i>Информация за насрочване
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Насрочена дата и час</label>
+                            <div class="fw-bold fs-5">
+                                <i class="bi bi-calendar-event me-2"></i>
+                                @Model.ScheduledAt.ToString("dd-MM-yyyy HH:mm")
+                            </div>
+                        </div>
+                        @if (Model.IsCompleted)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Дата на завършване</label>
+                                <div class="fw-bold fs-5 text-success">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    @Model.CompletedAt?.ToString("dd-MM-yyyy HH:mm")
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="mt-3">
+                            <label class="text-muted small">Бележки</label>
+                            <div class="border rounded p-3 bg-light">
+                                @Model.Notes
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Candidate Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-person-fill me-2"></i>Информация за кандидата
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Имена</label>
+                            <div class="fw-bold">@Model.CandidateName</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Имейл адрес</label>
+                            <div>
+                                <a href="mailto:@Model.CandidateEmail">
+                                    <i class="bi bi-envelope me-1"></i>@Model.CandidateEmail
+                                </a>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.CandidatePhone))
+                        {
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Телефонен номер</label>
+                                <div>
+                                    <a href="tel:@Model.CandidatePhone">
+                                        <i class="bi bi-telephone me-1"></i>@Model.CandidatePhone
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.HasCandidateCV)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Автобиография</label>
+                                <div>
+                                    <a href="@Url.Action("DownloadCV", "Candidates", new { id = Model.CandidateId })" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>Изтегли CV
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="mt-2">
+                        <a asp-controller="Candidates" asp-action="Details" asp-route-id="@Model.CandidateId" class="btn btn-outline-primary">
+                            <i class="bi bi-person-lines-fill"></i> Вижте пълния профил
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interviewer Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-person-badge-fill me-2"></i>Информация за интервюиращия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Име</label>
+                            <div class="fw-bold">@Model.InterviewerName</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Имейл адрес</label>
+                            <div>
+                                <a href="mailto:@Model.InterviewerEmail">
+                                    <i class="bi bi-envelope me-1"></i>@Model.InterviewerEmail
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Information Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-file-earmark-text-fill me-2"></i>Информация за кандидатурата
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Позиция</label>
+                            <div class="fw-bold">@Model.JobPositionTitle</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Статус на кандидатурата</label>
+                            <div>
+                                <span class="badge bg-info">@Model.ApplicationStatus</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <a asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId" class="btn btn-outline-primary">
+                            <i class="bi bi-eye"></i> Кандидатурата
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Actions Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-lightning-charge-fill me-2"></i>Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.CanEdit)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary w-100 mb-2">
+                            <i class="bi bi-pencil"></i> Редактирай
+                        </a>
+                    }
+                    @if (Model.CanComplete)
+                    {
+                        <a asp-action="Complete" asp-route-id="@Model.Id" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-check-circle"></i> Отбележи като завършено
+                        </a>
+                    }
+                    @if (Model.CanDelete)
+                    {
+                        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mb-2"
+                              data-confirm="Сигурни ли сте, че искате да изтриете интервюто?">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="bi bi-trash"></i> Изтрий интервюто
+                            </button>
+                        </form>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left"></i> Обратно
+                    </a>
+                </div>
+            </div>
+
+            @if (!Model.IsCompleted)
+            {
+                <!-- Reminder Card -->
+                <div class="card shadow-sm bg-light">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-info-circle me-2"></i>Бързи съвети
+                        </h6>
+                        <ul class="small mb-0">
+                            <li>Подгответе въпроси предварително</li>
+                            <li>Прегледайте CV-то на кандидата преди интервюто</li>
+                            <li>Влезте 5-10 минути по-рано при онлайн интервюта</li>
+                            <li>Попълнете бележките веднага след интервюто</li>
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+    </style>
+}

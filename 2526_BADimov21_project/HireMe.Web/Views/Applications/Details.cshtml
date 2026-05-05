@@ -1,0 +1,517 @@
+﻿@*
+    Application Details - Displays complete information about a job application
+    Includes candidate info, status, timeline, reviews, and interview scheduling
+*@
+@model HireMe.Web.Models.ViewModels.ApplicationDetailsViewModel
+@{
+    ViewData["Title"] = "Детайли на кандидатурата";
+}
+
+<div class="container-fluid py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Начало</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Кандидатури</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Детайли</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold text-gradient mb-1">
+                        <i class="bi bi-file-earmark-text-fill me-2"></i>Детайли на кандидатурата
+                    </h1>
+                </div>
+                <div>
+                    <span class="badge @Model.StatusBadgeClass fs-4">
+                        @Model.StatusDisplayName
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Candidate Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-person-fill me-2"></i>Информация за кандидата
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Имена</label>
+                            <div class="fw-bold">@Model.CandidateName</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Имейл адрес</label>
+                            <div>
+                                <a href="mailto:@Model.CandidateEmail">
+                                    <i class="bi bi-envelope me-1"></i>@Model.CandidateEmail
+                                </a>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.CandidatePhone))
+                        {
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Телефонен номер</label>
+                                <div>
+                                    <a href="tel:@Model.CandidatePhone">
+                                        <i class="bi bi-telephone me-1"></i>@Model.CandidatePhone
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.HasCandidateCV)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Автобиография</label>
+                                <div>
+                                    <a href="@Url.Action("DownloadCV", "Candidates", new { id = Model.CandidateId })" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>Изтегли CV
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="mt-2">
+                        <a asp-controller="Candidates" asp-action="Details" asp-route-id="@Model.CandidateId" class="btn btn-outline-primary">
+                            <i class="bi bi-person-lines-fill"></i> Вижте пълния профил
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Position Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-briefcase-fill me-2"></i>Работна позиция
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <h4 class="card-title">@Model.JobPositionTitle</h4>
+                    <p class="card-text">@Model.JobPositionDescription</p>
+                    <div class="mt-3">
+                        <span class="badge @(Model.JobPositionIsOpen ? "bg-success" : "bg-secondary") me-2">
+                            @(Model.JobPositionIsOpen ? "Отворена" : "Архивирана")
+                        </span>
+                        <a asp-controller="JobPositions" asp-action="Details" asp-route-id="@Model.JobPositionId" class="btn btn-outline-primary">
+                            <i class="bi bi-eye"></i> Вижте детайлите
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Timeline Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-clock-history me-2"></i>Хронология
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">Кандидатствал на</label>
+                        <div class="fw-bold">
+                            <i class="bi bi-calendar-event me-2"></i>
+                            @Model.AppliedAt.ToString("dd-MM-yyyy HH:mm")
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Source))
+                    {
+                        <div class="mb-3">
+                            <label class="text-muted small">Източник</label>
+                            <div>
+                                <i class="bi bi-send me-2"></i>@Model.Source
+                            </div>
+                        </div>
+                    }
+                    <div class="mb-0">
+                        <label class="text-muted small">Текущ статус</label>
+                        <div>
+                            <span class="badge @Model.StatusBadgeClass fs-6">
+                                @Model.StatusDisplayName
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Status Management Card -->
+            @if (Model.CanChangeStatus && Model.AvailableStatusTransitions.Any())
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-gradient">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-arrow-repeat me-2"></i>Актуализирай статус
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @if (User.IsInRole("HR")
+                            && Model.Status == HireMe.DomainModel.Enums.ApplicationStatus.Interview
+                            && (Model.ReviewCount == 0 || !Model.HasExistingInterview))
+                        {
+                            <div class="alert alert-warning" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                Напомняне: Нужни са поне едно HR ревю и насрочено интервю, за да продължите кандидатурата след "Интервю".
+                            </div>
+                        }
+
+                        <form asp-action="UpdateStatus" method="post" id="statusUpdateForm">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <div class="mb-3">
+                                <label class="form-label">Промени статус на:</label>
+                                <select name="newStatus" id="newStatusSelect" class="form-select" required>
+                                    <option value="">-- Изберете нов статус --</option>
+                                    @foreach (var status in Model.AvailableStatusTransitions)
+                                    {
+                                        var statusName = status switch
+                                        {
+                                            HireMe.DomainModel.Enums.ApplicationStatus.Applied => "Подаден",
+                                            HireMe.DomainModel.Enums.ApplicationStatus.Screening => "Проверка",
+                                            HireMe.DomainModel.Enums.ApplicationStatus.Interview => "Интервю",
+                                            HireMe.DomainModel.Enums.ApplicationStatus.TechnicalTest => "Технически тест",
+                                            HireMe.DomainModel.Enums.ApplicationStatus.Offer => "Оферта предложена",
+                                            HireMe.DomainModel.Enums.ApplicationStatus.Hired => "Нает",
+                                            HireMe.DomainModel.Enums.ApplicationStatus.Rejected => "Неодобрен",
+                                            _ => status.ToString()
+                                        };
+                                        <option value="@((int)status)">@statusName</option>
+                                    }
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-check-circle"></i> Актуализирай статуса
+                            </button>
+                        </form>
+
+                        <div id="finalDecisionAlert" class="alert d-none mt-3 final-decision-alert" role="alert" style="border: 1px solid #ff6b6b;">
+                            <div class="d-flex gap-3 align-items-start w-100">
+                                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                                <div class="flex-grow-1 final-decision-alert-content">
+                                    <div class="fw-semibold mb-2 final-decision-alert-title">Потвърждение на окончателно решение</div>
+                                    <p class="mb-2 final-decision-alert-message" id="finalDecisionMessage"></p>
+                                    <p class="mb-0 fw-semibold final-decision-alert-warning">
+                                        След тази промяна няма да можете да промените статуса отново.
+                                    </p>
+                                    <div class="d-flex gap-2 flex-wrap mt-3 final-decision-alert-actions">
+                                        <button type="button" class="btn btn-danger" id="confirmFinalDecisionBtn">Потвърди</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="cancelFinalDecisionBtn">Отказ</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (Model.CanChangeStatus && !Model.AvailableStatusTransitions.Any())
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-gradient">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-arrow-repeat me-2"></i>Актуализирай статус
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Тази кандидатура е в окончателен статус.
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Reviews Summary Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-star-fill me-2"></i>Обобщение на ревютата
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    @if (Model.AverageScore.HasValue)
+                    {
+                        <div class="mb-3">
+                            <div class="display-4 fw-bold text-gradient">@Model.AverageScore.Value.ToString("F1")</div>
+                            <div class="text-muted">от 10</div>
+                        </div>
+                        <div class="mb-3">
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                        </div>
+                        <p class="text-muted">Въз основа на @Model.ReviewCount ревю@(Model.ReviewCount != 1 ? "та" : "")</p>
+                    }
+                    else
+                    {
+                        <div class="py-4">
+                            <i class="bi bi-star display-4 text-muted"></i>
+                            <p class="text-muted mt-3 mb-0">Все още няма ревюта</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            @if (Model.CanChangeStatus)
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header bg-gradient">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-lightning-charge-fill me-2"></i>Бързи действия
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.HasCurrentUserReviewed)
+                        {
+                            <a asp-controller="Reviews" asp-action="Edit" asp-route-id="@Model.CurrentUserReviewId"
+                               class="btn btn-warning w-100 mb-2">
+                                <i class="bi bi-pencil-square me-1"></i> Редактирай ревюто
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Reviews" asp-action="Create" asp-route-applicationId="@Model.Id"
+                               class="btn btn-success w-100 mb-2">
+                                <i class="bi bi-plus-circle me-1"></i> Добави ревю
+                            </a>
+                        }
+                        @if (Model.HasExistingInterview)
+                        {
+                            <a asp-controller="Interviews" asp-action="Edit" asp-route-id="@Model.ExistingInterviewId"
+                               class="btn btn-info w-100 mb-2">
+                                <i class="bi bi-pencil-square me-1"></i> Редактирай интервюто
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Interviews" asp-action="Create" asp-route-applicationId="@Model.Id"
+                               class="btn btn-info w-100 mb-2">
+                                <i class="bi bi-plus-circle me-1"></i> Насрочи интервю
+                            </a>
+                        }
+                        <hr class="my-3" />
+                        <a asp-controller="Interviews" asp-action="Index" 
+                           class="btn btn-outline-primary w-100 mb-2">
+                            <i class="bi bi-calendar-check"></i> Вижте интервютата
+                        </a>
+                        <a asp-controller="Reviews" asp-action="Index" asp-route-applicationId="@Model.Id" 
+                           class="btn btn-outline-secondary w-100 mb-2">
+                            <i class="bi bi-chat-square-text"></i> Вижте ревютата
+                        </a>
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-left"></i> Обратно
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Navigation only for non-managers -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-left"></i> Обратно
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .final-decision-alert {
+            background-color: #ffe3e3 !important;
+            border: 1px solid #ff8f8f !important;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            color: #5b1a1a !important;
+        }
+
+        .final-decision-alert.final-decision-alert-hired {
+            background-color: #dff4e2 !important;
+            border: 1px solid #86d39a !important;
+            color: #124924 !important;
+        }
+
+        .final-decision-alert.final-decision-alert-rejected {
+            background-color: #ffe3e3 !important;
+            border: 1px solid #ff8f8f !important;
+            color: #5b1a1a !important;
+        }
+
+        .final-decision-alert-content {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .final-decision-alert-title,
+        .final-decision-alert-message {
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.45;
+            color: inherit !important;
+        }
+
+        .final-decision-alert i {
+            color: inherit !important;
+        }
+
+        .final-decision-alert-title {
+            font-size: 1.05rem;
+        }
+
+        .final-decision-alert-message,
+        .final-decision-alert-warning {
+            font-size: 0.98rem;
+        }
+
+        .final-decision-alert-warning {
+            color: inherit !important;
+        }
+
+        .final-decision-alert-hired .final-decision-alert-warning {
+            color: inherit !important;
+        }
+
+        .final-decision-alert-actions .btn {
+            min-width: 8.5rem;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('statusUpdateForm');
+            const statusSelect = document.getElementById('newStatusSelect');
+            const alertElement = document.getElementById('finalDecisionAlert');
+            const confirmBtn = document.getElementById('confirmFinalDecisionBtn');
+            const cancelBtn = document.getElementById('cancelFinalDecisionBtn');
+            const messageElement = document.getElementById('finalDecisionMessage');
+            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+
+            if (!form || !statusSelect || !alertElement || !confirmBtn || !cancelBtn || !messageElement || !submitBtn) {
+                return;
+            }
+
+            const finalStatuses = new Set([
+                '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Rejected)',
+                '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Hired)'
+            ]);
+
+            let hasConfirmed = false;
+            let isSubmitting = false;
+            let lastSafeStatusValue = statusSelect.value;
+
+            function hideAlert() {
+                alertElement.classList.add('d-none');
+                alertElement.classList.remove('final-decision-alert-hired', 'final-decision-alert-rejected');
+            }
+
+            function showAlert(statusText) {
+                messageElement.textContent = `Сигурни ли сте, че искате да промените статуса на "${statusText}"?`;
+                
+                const selectedValue = statusSelect ? statusSelect.value : '';
+                alertElement.classList.remove('final-decision-alert-hired', 'final-decision-alert-rejected');
+                
+                if (selectedValue === '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Hired)') {
+                    alertElement.classList.add('final-decision-alert-hired');
+                } else if (selectedValue === '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Rejected)') {
+                    alertElement.classList.add('final-decision-alert-rejected');
+                }
+                
+                alertElement.classList.remove('d-none');
+            }
+
+            function setSubmittingState() {
+                isSubmitting = true;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Актуализиране...';
+            }
+
+            function clearFinalDecisionState() {
+                hasConfirmed = false;
+                isSubmitting = false;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Актуализирай статуса';
+                hideAlert();
+            }
+
+            statusSelect.addEventListener('change', function () {
+                if (isSubmitting) {
+                    return;
+                }
+
+                if (finalStatuses.has(this.value)) {
+                    const selectedText = this.options[this.selectedIndex]?.text || 'избрания статус';
+                    showAlert(selectedText);
+                } else {
+                    lastSafeStatusValue = this.value;
+                    hideAlert();
+                }
+            });
+
+            cancelBtn.addEventListener('click', function () {
+                if (isSubmitting) {
+                    return;
+                }
+
+                statusSelect.value = lastSafeStatusValue;
+                clearFinalDecisionState();
+            });
+
+            form.addEventListener('submit', function (e) {
+                if (hasConfirmed) {
+                    return;
+                }
+
+                const selectedValue = statusSelect.value;
+                if (!finalStatuses.has(selectedValue)) {
+                    return;
+                }
+
+                e.preventDefault();
+
+                const selectedText = statusSelect.options[statusSelect.selectedIndex]?.text || 'избрания статус';
+                showAlert(selectedText);
+            });
+
+            confirmBtn.addEventListener('click', function () {
+                hasConfirmed = true;
+                setSubmittingState();
+                form.submit();
+            });
+        })();
+    </script>
+}

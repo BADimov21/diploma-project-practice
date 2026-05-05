@@ -1,0 +1,393 @@
+﻿@*
+    Analytics Dashboard - Displays recruitment performance metrics
+    Shows time-to-hire statistics, source effectiveness, and conversion rates
+*@
+@model HireMe.Web.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Аналитично табло";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-gradient mb-1">
+                <i class="bi bi-graph-up-arrow me-2"></i>Аналитично табло
+            </h1>
+            <p class="text-muted mb-0">Показатели за ефективност на набирането</p>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card shadow-sm material-filter-card mb-4">
+        <div class="card-header bg-gradient">
+            <h5 class="mb-0 text-white">
+                <i class="bi bi-funnel-fill me-2"></i>Филтър за период
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Dashboard" method="get" class="material-filter-shell">
+                <div class="material-filter-primary">
+                    <div>
+                        <label asp-for="Filter.SearchTerm" class="form-label">Търсене</label>
+                        <input asp-for="Filter.SearchTerm" class="form-control" placeholder="Търсете по позиция..." />
+                    </div>
+                    <button type="button"
+                            class="btn btn-outline-secondary material-filter-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#analyticsAdvancedFilters"
+                            aria-expanded="false"
+                            aria-controls="analyticsAdvancedFilters">
+                        <i class="bi bi-sliders2 me-1"></i>
+                        <span class="filter-toggle-text">Покажи допълнителни филтри</span>
+                        <i class="bi bi-chevron-down filter-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="collapse material-filter-advanced" id="analyticsAdvancedFilters">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Filter.StartDate" class="form-label">Начална дата</label>
+                            <input asp-for="Filter.StartDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Filter.EndDate" class="form-label">Крайна дата</label>
+                            <input asp-for="Filter.EndDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-filter-actions">
+                    <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Изчисти
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Приложи
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Key Metrics Row -->
+    <div class="row mb-4">
+        <!-- Total Applications -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card shadow-sm h-100 border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Общо кандидатури</p>
+                            <h2 class="fw-bold mb-0">@Model.TotalApplications</h2>
+                            @if (Model.NewApplicationsToday > 0)
+                            {
+                                <small class="text-success">
+                                    <i class="bi bi-arrow-up"></i> +@Model.NewApplicationsToday днес
+                                </small>
+                            }
+                        </div>
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Candidates -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card shadow-sm h-100 border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Общо кандидати</p>
+                            <h2 class="fw-bold mb-0">@Model.TotalCandidates</h2>
+                        </div>
+                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interviews Scheduled -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card shadow-sm h-100 border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Насрочени интервюта</p>
+                            <h2 class="fw-bold mb-0">@Model.InterviewsScheduled</h2>
+                        </div>
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-calendar-event-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidates Hired -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card shadow-sm h-100 border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Наети кандидати</p>
+                            <h2 class="fw-bold mb-0">@Model.CandidatesHired</h2>
+                        </div>
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Positions Row -->
+    <div class="row mb-4">
+        <!-- Open Positions -->
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Отворени позиции</p>
+                            <h3 class="fw-bold mb-0">@Model.OpenJobPositions</h3>
+                            <small class="text-muted">от @Model.TotalJobPositions общо</small>
+                        </div>
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Avg Time to Hire -->
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Ср. срок за наемане</p>
+                            <h3 class="fw-bold mb-0">@Model.AverageTimeToHire.ToString("F1") дни</h3>
+                        </div>
+                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-clock-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversion Rate -->
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Коефициент на реализация</p>
+                            <h3 class="fw-bold mb-0">@Model.OverallConversionRate.ToString("F1")%</h3>
+                        </div>
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-bullseye me-2"></i>Ефективност на източници ("Как разбрахте за нас?")
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.SourceEffectiveness.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Източник</th>
+                                        <th class="text-center">Кандидатури</th>
+                                        <th class="text-center">Наети</th>
+                                        <th class="text-center">Процент на наемане</th>
+                                        <th class="text-center">Средна оценка от ревю</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.SourceEffectiveness)
+                                    {
+                                        <tr>
+                                            <td class="ps-3 fw-semibold">@item.Source</td>
+                                            <td class="text-center">@item.TotalApplications</td>
+                                            <td class="text-center">@item.HiredCount</td>
+                                            <td class="text-center">
+                                                <span class="badge bg-@(item.HireRate >= 30 ? "success" : item.HireRate >= 15 ? "warning" : "secondary")">
+                                                    @item.HireRate.ToString("F1")%
+                                                </span>
+                                            </td>
+                                            <td class="text-center">@item.AverageReviewScore.ToString("F1") / 10</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-4 mb-0">Няма налични данни за източници.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Application Funnel -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-bar-chart-steps me-2"></i>Статуси на кандидатурите
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.ApplicationFunnel.Any())
+                    {
+                        <div class="funnel-container">
+                            @foreach (var stage in Model.ApplicationFunnel.OrderBy(s => s.SortOrder))
+                            {
+                                <div class="funnel-stage mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <strong>@stage.Status</strong>
+                                            <span class="badge @stage.BadgeClass ms-2">@stage.Count кандидата</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-muted">@stage.Percentage.ToString("F1")%</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar @stage.BadgeClass" 
+                                             role="progressbar" 
+                                             style="width: @stage.Percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)% ;" 
+                                             aria-valuenow="@stage.Percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                    @if (stage.DropOffRate > 0)
+                                    {
+                                        <small class="text-danger">
+                                            <i class="bi bi-arrow-down"></i> @stage.DropOffRate.ToString("F1")% отпадане
+                                        </small>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-5">Няма налични данни</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-activity me-2"></i>Последна активност
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentActivities.Any())
+                    {
+                        <div class="activity-feed">
+                            @foreach (var activity in Model.RecentActivities)
+                            {
+                                <div class="activity-item mb-3 pb-3 border-bottom">
+                                    <div class="d-flex">
+                                        <div class="activity-icon me-3">
+                                            <i class="@activity.IconClass text-primary"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-1 small">@activity.Description</p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock"></i>
+                                                @if ((DateTime.Now - activity.Timestamp).TotalDays < 1)
+                                                {
+                                                    @activity.Timestamp.ToString("HH:mm")
+                                                }
+                                                else
+                                                {
+                                                    @activity.Timestamp.ToString("dd-MM-yyyy")
+                                                }
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-5">Няма последна активност</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+        .stat-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        .funnel-stage {
+            padding: 0.5rem;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        .activity-item:last-child {
+            border-bottom: none !important;
+        }
+        .activity-icon {
+            font-size: 1.2rem;
+        }
+    </style>
+}

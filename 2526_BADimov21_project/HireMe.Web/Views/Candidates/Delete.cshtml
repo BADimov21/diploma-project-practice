@@ -1,0 +1,144 @@
+@*
+    Delete Candidate - Confirmation page for deleting a candidate profile
+*@
+@model HireMe.Web.Models.ViewModels.CandidateDeleteViewModel
+@{
+    ViewData["Title"] = $"Изтрий кандидата - {Model.FullName}";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Обратно
+                </a>
+            </div>
+
+            <!-- Warning Alert -->
+            <div class="alert alert-danger border-danger">
+                <h4 class="alert-heading">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Изтрий кандидата
+                </h4>
+                <p class="mb-0">
+                    Сигурни ли сте, че искате да изтриете кандидата? Тази операция не може да се отмени.
+                </p>
+            </div>
+
+            <!-- Candidate Info Card -->
+            <div class="card mb-3">
+                <div class="card-header bg-gradient text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-circle me-2"></i>@Model.FullName
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-envelope me-1"></i>Имейл
+                            </h6>
+                            <p class="mb-0">@Model.Email</p>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Phone))
+                        {
+                            <div class="col-md-6">
+                                <h6 class="text-muted mb-2">
+                                    <i class="bi bi-telephone me-1"></i>Телефон
+                                </h6>
+                                <p class="mb-0">@Model.Phone</p>
+                            </div>
+                        }
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-calendar me-1"></i>Добавен на
+                            </h6>
+                            <p class="mb-0">@Model.CreatedAt.ToString("dd-MM-yyyy")</p>
+                        </div>
+                        @if (Model.HasCV)
+                        {
+                            <div class="col-md-6">
+                                <h6 class="text-muted mb-2">
+                                    <i class="bi bi-file-earmark-text me-1"></i>Автобиография
+                                </h6>
+                                <p class="mb-0">
+                                    <span class="badge bg-success">Available</span>
+                                </p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Warning -->
+            <div class="card mb-3 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Въздействие
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">Изтриването ще премахне и:</p>
+                    <div class="row g-3">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="p-3 bg-info-subtle text-center rounded">
+                                <i class="bi bi-lightbulb display-6 text-info"></i>
+                                <h4 class="mt-2 mb-0">@Model.SkillCount</h4>
+                                <small class="text-muted">Умения</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="p-3 bg-success-subtle text-center rounded">
+                                <i class="bi bi-mortarboard display-6 text-success"></i>
+                                <h4 class="mt-2 mb-0">@Model.EducationCount</h4>
+                                <small class="text-muted">Образование</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="p-3 bg-primary-subtle text-center rounded">
+                                <i class="bi bi-file-earmark-text display-6 text-primary"></i>
+                                <h4 class="mt-2 mb-0">@Model.ApplicationCount</h4>
+                                <small class="text-muted">Кандидатури</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="p-3 bg-warning-subtle text-center rounded">
+                                <i class="bi bi-calendar-event display-6 text-warning"></i>
+                                <h4 class="mt-2 mb-0">@Model.InterviewCount</h4>
+                                <small class="text-muted">Интервюта</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Form -->
+            <div class="card">
+                <div class="card-body">
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="confirmDelete" required>
+                            <label class="form-check-label" for="confirmDelete">
+                                Разбирам, че тази операция не може да се отмени.
+                            </label>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Отказ
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Изтрий завинаги
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

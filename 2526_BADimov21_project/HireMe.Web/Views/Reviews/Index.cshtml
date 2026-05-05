@@ -1,0 +1,332 @@
+@*
+    Reviews Index - Lists all application reviews with filtering
+    Shows reviews created by current user with details and scores
+*@
+@model HireMe.Web.Models.ViewModels.ReviewsIndexViewModel
+@{
+    ViewData["Title"] = "Ревюта";
+
+    string BuildPageUrl(int pageNumber)
+    {
+        var queryParams = new List<KeyValuePair<string, string?>>
+        {
+            new("page", pageNumber.ToString()),
+            new("pageSize", Model.Pagination.PageSize.ToString())
+        };
+
+        if (!string.IsNullOrWhiteSpace(Model.Filter.SearchTerm))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("SearchTerm", Model.Filter.SearchTerm));
+        }
+
+        if (Model.Filter.ApplicationId.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("ApplicationId", Model.Filter.ApplicationId.Value.ToString()));
+        }
+
+        if (Model.Filter.MinScore.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("MinScore", Model.Filter.MinScore.Value.ToString()));
+        }
+
+        if (Model.Filter.MaxScore.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("MaxScore", Model.Filter.MaxScore.Value.ToString()));
+        }
+
+        if (Model.Filter.ReviewedAfter.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("ReviewedAfter", Model.Filter.ReviewedAfter.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (Model.Filter.ReviewedBefore.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("ReviewedBefore", Model.Filter.ReviewedBefore.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (Model.Filter.HasComment.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("HasComment", Model.Filter.HasComment.Value.ToString().ToLowerInvariant()));
+        }
+
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action(nameof(Index), "Reviews")!, queryParams);
+    }
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div class="mb-3 mb-md-0">
+                    <h1 class="display-5 fw-bold text-gradient mb-1">
+                        <i class="bi bi-star-fill me-2"></i>Ревюта на кандидатурите
+                    </h1>
+                    <p class="text-muted mb-0">Оценявайте кандидатурите на кандидатите</p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-primary fs-6">@Model.TotalCount Ревю@(Model.TotalCount != 1 ? "та" : "")</span>
+                    @if (Model.TotalCount > 0)
+                    {
+                        <span class="badge bg-success fs-6">Ср. оценка: @Model.AverageScore.ToString("F1")/10</span>
+                    }
+                    <a asp-action="Create" class="btn btn-primary ms-2">
+                        <i class="bi bi-plus-circle"></i> Добави ревю
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card shadow-sm material-filter-card mb-4">
+        <div class="card-header bg-gradient">
+            <h5 class="mb-0 text-white">
+                <i class="bi bi-funnel-fill me-2"></i>Филтриране
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="material-filter-shell">
+                <div class="material-filter-primary">
+                    <div>
+                        <label asp-for="Filter.SearchTerm" class="form-label">Търсене</label>
+                        <input asp-for="Filter.SearchTerm" class="form-control" placeholder="Кандидат, позиция, ревюиращ, коментар..." />
+                    </div>
+                    <button type="button"
+                            class="btn btn-outline-secondary material-filter-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#reviewsAdvancedFilters"
+                            aria-expanded="false"
+                            aria-controls="reviewsAdvancedFilters">
+                        <i class="bi bi-sliders2 me-1"></i>
+                        <span class="filter-toggle-text">Покажи допълнителни филтри</span>
+                        <i class="bi bi-chevron-down filter-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="collapse material-filter-advanced" id="reviewsAdvancedFilters">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label asp-for="Filter.ApplicationId" class="form-label">ID на кандидатура</label>
+                            <input asp-for="Filter.ApplicationId" class="form-control" type="number" placeholder="ID на кандидатура" />
+                        </div>
+                        <div class="col-md-2">
+                            <label asp-for="Filter.MinScore" class="form-label">Мин. оценка</label>
+                            <input asp-for="Filter.MinScore" class="form-control" type="number" min="1" max="10" placeholder="Min" />
+                        </div>
+                        <div class="col-md-2">
+                            <label asp-for="Filter.MaxScore" class="form-label">Макс. оценка</label>
+                            <input asp-for="Filter.MaxScore" class="form-control" type="number" min="1" max="10" placeholder="Max" />
+                        </div>
+                        <div class="col-md-2">
+                            <label asp-for="Filter.ReviewedAfter" class="form-label">Прегледано след</label>
+                            <input asp-for="Filter.ReviewedAfter" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+                        <div class="col-md-2">
+                            <label asp-for="Filter.ReviewedBefore" class="form-label">Прегледано преди</label>
+                            <input asp-for="Filter.ReviewedBefore" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+                        <div class="col-md-2">
+                            <label asp-for="Filter.HasComment" class="form-label">Коментари</label>
+                            <select asp-for="Filter.HasComment" class="form-select">
+                                <option value="">Всички ревюта</option>
+                                <option value="true">С коментари</option>
+                                <option value="false">Без коментари</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-filter-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Изчисти
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Приложи филтри
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reviews List -->
+    @if (Model.Reviews.Any())
+    {
+        <form asp-action="BulkDelete" method="post" class="mb-4">
+            @Html.AntiForgeryToken()
+            <div class="bulk-action-toolbar mb-3">
+                <div>
+                    <div class="fw-semibold">Изтриване на избрани ревюта</div>
+                    <div class="text-muted small">Изберете ревюта и ги премахнете наведнъж.</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash3 me-1"></i>Изтрий избраните
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                @foreach (var review in Model.Reviews.OrderByDescending(r => r.ReviewedAt))
+                {
+                    <div class="col-12 mb-3">
+                        <div class="card shadow-sm h-100 hover-lift">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <!-- Score -->
+                                    <div class="col-md-1 text-center">
+                                        <input class="form-check-input mb-2" type="checkbox" name="selectedReviewIds" value="@review.Id" aria-label="Избери ревюто за @review.CandidateName" />
+                                        <div class="score-circle @review.ScoreBadgeClass">
+                                            <span class="score-number">@review.Score</span>
+                                            <span class="score-max">/10</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Candidate & Position -->
+                                    <div class="col-md-3">
+                                        <h5 class="card-title mb-1">
+                                            <i class="bi bi-person-circle me-2"></i>@review.CandidateName
+                                        </h5>
+                                        <p class="text-muted small mb-0">
+                                            <i class="bi bi-briefcase me-1"></i>@review.JobPositionTitle
+                                        </p>
+                                    </div>
+
+                                    <!-- Reviewer -->
+                                    <div class="col-md-2">
+                                        <div class="text-muted small">Прегледано от</div>
+                                        <div class="fw-bold">@review.ReviewerName</div>
+                                    </div>
+
+                                    <!-- Review Date -->
+                                    <div class="col-md-2">
+                                        <div class="text-muted small">Прегледано на</div>
+                                        <div>@review.ReviewedAt.ToString("dd-MM-yyyy")</div>
+                                        <div class="text-muted small">@review.ReviewedAt.ToString("HH:mm")</div>
+                                    </div>
+
+                                    <!-- Comment Preview -->
+                                    <div class="col-md-3">
+                                        @if (!string.IsNullOrEmpty(review.Comment))
+                                        {
+                                            <div class="text-muted small">
+                                                <i class="bi bi-chat-left-text me-1"></i>
+                                                @(review.Comment.Length > 80 ? review.Comment.Substring(0, 80) + "..." : review.Comment)
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-muted small fst-italic">
+                                                <i class="bi bi-chat-left me-1"></i>Без коментари
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="col-md-1 text-end">
+                                        <a asp-action="Details" asp-route-id="@review.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Виж
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </form>
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-star display-1 text-muted"></i>
+                </div>
+                <h4 class="text-muted mb-3">Няма намерени ревюта</h4>
+                <p class="text-muted">
+                    There are no reviews that match your criteria.
+                </p>
+                <a asp-action="Create" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle"></i> Добави ревю
+                </a>
+            </div>
+        </div>
+    }
+
+    @if (Model.Pagination.TotalPages > 1)
+    {
+        var paginationRouteData = new Dictionary<string, string>
+        {
+            ["SearchTerm"] = Model.Filter.SearchTerm ?? "",
+            ["ApplicationId"] = Model.Filter.ApplicationId?.ToString() ?? "",
+            ["MinScore"] = Model.Filter.MinScore?.ToString() ?? "",
+            ["MaxScore"] = Model.Filter.MaxScore?.ToString() ?? "",
+            ["ReviewedAfter"] = Model.Filter.ReviewedAfter?.ToString("yyyy-MM-dd") ?? "",
+            ["ReviewedBefore"] = Model.Filter.ReviewedBefore?.ToString("yyyy-MM-dd") ?? "",
+            ["HasComment"] = Model.Filter.HasComment?.ToString() ?? "",
+            ["pageSize"] = Model.Pagination.PageSize.ToString()
+        };
+
+        <nav aria-label="Reviews pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(!Model.Pagination.HasPrevious ? "disabled" : "")">
+                    <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage - 1)">Предишна</a>
+                </li>
+
+                @for (int i = 1; i <= Model.Pagination.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Pagination.CurrentPage ? "active" : "")">
+                        <a class="page-link" href="@BuildPageUrl(i)">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(!Model.Pagination.HasNext ? "disabled" : "")">
+                    <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage + 1)">Следваща</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .hover-lift {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+        .score-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 auto;
+        }
+        .score-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .score-max {
+            font-size: 0.8rem;
+        }
+    </style>
+}

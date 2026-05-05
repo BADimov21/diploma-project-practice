@@ -1,0 +1,4 @@
+var class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_job_positions_1_1_archive_job_position_request =
+[
+    [ "ClosedAt", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_job_positions_1_1_archive_job_position_request.html#a8f2b345db5dd527c3e2614fab3ed9d05", null ]
+];

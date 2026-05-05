@@ -1,0 +1,6 @@
+var namespace_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_auth =
+[
+    [ "ChangePasswordRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_auth_1_1_change_password_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_auth_1_1_change_password_request" ],
+    [ "LoginRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_auth_1_1_login_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_auth_1_1_login_request" ],
+    [ "RegisterRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_auth_1_1_register_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_auth_1_1_register_request" ]
+];

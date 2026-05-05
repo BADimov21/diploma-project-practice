@@ -1,0 +1,209 @@
+@*
+    Apply to Job Position - Form for candidates to apply to a job position
+    Allows selecting or creating a candidate profile for the application
+*@
+@model HireMe.Web.Models.ViewModels.JobPositionApplyViewModel
+@{
+    ViewData["Title"] = $"Кандидатствай - {Model.JobPositionTitle}";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a asp-action="Details" asp-route-id="@Model.JobPositionId" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Обратно към позицията
+                </a>
+            </div>
+
+            <!-- Apply Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-file-earmark-text me-2"></i>Кандидатствайте за позицията
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Job Position Info -->
+                    <div class="alert alert-info mb-4">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-briefcase-fill me-2"></i>@Model.JobPositionTitle
+                        </h5>
+                        @if (!string.IsNullOrEmpty(Model.JobPositionDescription))
+                        {
+                            <p class="mb-2">@Model.JobPositionDescription</p>
+                        }
+                        @if (Model.RequiredSkills.Any())
+                        {
+                            <hr class="my-2">
+                            <p class="mb-1"><strong>Изисквани умения:</strong></p>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var skill in Model.RequiredSkills)
+                                {
+                                    <span class="badge bg-primary">@skill</span>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.HasCandidateProfile)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong>Профилът ви е активен.</strong> Можете да актуализирате CV файла си долу, ако е необходимо.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            <strong>Кандидатствате за първи път?</strong> Кандидатски профил ще бъде автоматично създаден за вас.
+                        </div>
+                    }
+
+                    <form asp-action="Apply" method="post" enctype="multipart/form-data" data-ajax="false">
+                        <input type="hidden" name="JobPositionId" value="@Model.JobPositionId" />
+                        <input type="hidden" name="HasExistingCV" value="@Model.HasExistingCV.ToString().ToLower()" />
+                        @if (Model.ExistingCandidateId.HasValue)
+                        {
+                            <input type="hidden" name="ExistingCandidateId" value="@Model.ExistingCandidateId.Value" />
+                        }
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="auth-validation-alert"></div>
+                        }
+
+                        <!-- CV File Upload -->
+                        <div class="mb-4">
+                            <label for="CVFile" class="form-label">
+                                <i class="bi bi-file-earmark-pdf me-1"></i>Автобиография (PDF) 
+                                @if (!Model.HasExistingCV)
+                                {
+                                    <span class="text-danger">*</span>
+                                }
+                            </label>
+                            @if (Model.HasExistingCV && Model.ExistingCandidateId.HasValue)
+                            {
+                                <div class="alert alert-success mb-2">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Вече имате качено CV. Можете да качите нов файл за замяна или да изпратите без да избирате файл, за да запазите текущото CV.
+                                    <a href="@Url.Action("DownloadCV", "Candidates", new { id = Model.ExistingCandidateId.Value })" target="_blank" class="alert-link">
+                                        <i class="bi bi-download ms-2"></i>Вижте текущото CV
+                                    </a>
+                                </div>
+                            }
+                            <input id="CVFile" name="CVFile" class="form-control" type="file" accept=".pdf" @(!Model.HasExistingCV ? "required" : "") />
+                            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey("CVFile"))
+                            {
+                                var errorMessage = ViewData.ModelState["CVFile"]?.Errors.FirstOrDefault()?.ErrorMessage;
+                                if (!string.IsNullOrEmpty(errorMessage))
+                                {
+                                    <span class="text-danger">@errorMessage</span>
+                                }
+                            }
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                @if (Model.HasExistingCV)
+                                {
+                                    <text>Качете нов CV в PDF формат (макс 5MB) за замяна на съществуващия, или оставете празно за запазване на текущия.</text>
+                                }
+                                else
+                                {
+                                    <text>Качете вашия CV в PDF формат (макс 5MB). Задължително поле.</text>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Source" class="form-label">
+                                <i class="bi bi-megaphone me-1"></i>Как разбрахте за нас? <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="Source" asp-items="Html.GetEnumSelectList<ApplicationSource>()" class="form-select" required>
+                                <option value="">-- Изберете източник --</option>
+                            </select>
+                            <span asp-validation-for="Source" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="RelevantExperienceYears" class="form-label">
+                                <i class="bi bi-briefcase me-1"></i>Опит по специалността за позицията (години) <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="RelevantExperienceYears" type="number" class="form-control" min="0" max="50" step="1" required />
+                            <span asp-validation-for="RelevantExperienceYears" class="text-danger"></span>
+                            <div class="form-text">Посочете реалния си релевантен опит за тази конкретна позиция.</div>
+                        </div>
+
+                        <!-- Terms -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                <label class="form-check-label" for="termsCheck">
+                                    Потвърждавам, че предоставената информация е вярна и отговарям на изискванията за тази позиция
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-action="Details" asp-route-id="@Model.JobPositionId" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Отказ
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i>Изпрати кандидатурата
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card mt-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-question-circle me-2"></i>Какво следва?
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li class="mb-2">Кандидатурата ви ще бъде изпратена и ще получи статус „Подадена“</li>
+                        <li class="mb-2">HR екипът ще прегледа вашата кандидатура и профил</li>
+                        <li class="mb-2">Може да бъдете контактувани за интервю при подбор</li>
+                        <li>Можете да проследите статуса на кандидатурата в профила си</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Simple form validation
+        $(document).ready(function() {
+            var form = $('form');
+            var submitBtn = form.find('button[type="submit"]');
+            
+            form.on('submit', function(e) {
+                console.log('Form submit triggered');
+                
+                var termsCheck = $('#termsCheck');
+                
+                // Check terms checkbox
+                if (!termsCheck.is(':checked')) {
+                    alert('Моля, потвърдете, че информацията е вярна.');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                console.log('Form validation passed, submitting...');
+                
+                // Disable submit button to prevent double submission
+                submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Изпращане...');
+                
+                // Let the form submit normally
+                return true;
+            });
+        });
+    </script>
+}

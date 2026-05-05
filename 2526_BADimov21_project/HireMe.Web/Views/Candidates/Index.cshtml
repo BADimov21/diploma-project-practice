@@ -1,0 +1,538 @@
+@*
+    Candidates Index - Lists all candidates with filtering by skills, experience, and keywords
+    Allows HR/Admin to view candidate profiles and create new candidates
+*@
+@model IEnumerable<HireMe.Web.Models.ViewModels.CandidateIndexViewModel>
+@{
+    ViewData["Title"] = "Кандидати";
+    var filters = ViewBag.Filters as HireMe.Web.Models.ViewModels.CandidateFilterViewModel;
+    var totalCount = ViewBag.TotalCount != null ? (int)ViewBag.TotalCount : 0;
+    var currentPage = ViewBag.CurrentPage != null ? (int)ViewBag.CurrentPage : 1;
+    var totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 0;
+
+    string BuildPageUrl(int pageNumber)
+    {
+        var queryParams = new List<KeyValuePair<string, string?>>
+        {
+            new("page", pageNumber.ToString()),
+            new("PageSize", filters?.PageSize.ToString() ?? "10")
+        };
+
+        if (!string.IsNullOrWhiteSpace(filters?.SearchTerm))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("SearchTerm", filters.SearchTerm));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filters?.Email))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("Email", filters.Email));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filters?.Phone))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("Phone", filters.Phone));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filters?.Education))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("Education", filters.Education));
+        }
+
+        if (filters?.EducationDegree.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("EducationDegree", filters.EducationDegree.Value.ToString()));
+        }
+
+        if (filters?.MinYearsOfExperience.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("MinYearsOfExperience", filters.MinYearsOfExperience.Value.ToString()));
+        }
+
+        if (filters?.MaxYearsOfExperience.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("MaxYearsOfExperience", filters.MaxYearsOfExperience.Value.ToString()));
+        }
+
+        if (filters?.MinWorkExperienceYears.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("MinWorkExperienceYears", filters.MinWorkExperienceYears.Value.ToString()));
+        }
+
+        if (filters?.MaxWorkExperienceYears.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("MaxWorkExperienceYears", filters.MaxWorkExperienceYears.Value.ToString()));
+        }
+
+        if (filters?.HasSpecialtyExperience.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("HasSpecialtyExperience", filters.HasSpecialtyExperience.Value.ToString().ToLowerInvariant()));
+        }
+
+        if (filters?.CreatedAfter.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("CreatedAfter", filters.CreatedAfter.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (filters?.CreatedBefore.HasValue == true)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("CreatedBefore", filters.CreatedBefore.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filters?.SortBy))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("SortBy", filters.SortBy));
+        }
+
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action(nameof(Index), "Candidates")!, queryParams);
+    }
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-people-fill me-2"></i>Кандидати
+            </h2>
+            <p class="text-muted mb-0">
+                @(User.IsInRole("Admin")
+                    ? "Вижте всички кандидати"
+                    : "Вижте кандидатите, кандидатствали за позициите Ви")
+            </p>
+        </div>
+    </div>
+
+    <div class="card material-filter-card mb-4">
+        <div class="card-header bg-gradient text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel-fill me-2"></i>Филтриране
+            </h5>
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("Index", "Candidates", FormMethod.Get, new { id = "filterForm", @class = "material-filter-shell" }))
+            {
+                <div class="material-filter-primary">
+                    <div>
+                        <label for="SearchTerm" class="form-label">Търсене</label>
+                        <input type="text" class="form-control" id="SearchTerm" name="SearchTerm" 
+                               value="@filters?.SearchTerm" placeholder="Име, имейл, образование, умения...">
+                    </div>
+                    <button type="button"
+                            class="btn btn-outline-secondary material-filter-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#candidatesAdvancedFilters"
+                            aria-expanded="false"
+                            aria-controls="candidatesAdvancedFilters">
+                        <i class="bi bi-sliders2 me-1"></i>
+                        <span class="filter-toggle-text">Покажи допълнителни филтри</span>
+                        <i class="bi bi-chevron-down filter-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="collapse material-filter-advanced" id="candidatesAdvancedFilters">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="Email" class="form-label">Имейл</label>
+                            <input type="email" class="form-control" id="Email" name="Email"
+                                   value="@filters?.Email" placeholder="candidate@email.com">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="Phone" class="form-label">Телефон</label>
+                            <input type="text" class="form-control" id="Phone" name="Phone"
+                                   value="@filters?.Phone" placeholder="+359...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="Education" class="form-label">Образование</label>
+                            <input type="text" class="form-control" id="Education" name="Education"
+                                   value="@filters?.Education" placeholder="Степен, институция...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="EducationDegree" class="form-label">Образователна степен</label>
+                            <select class="form-select" id="EducationDegree" name="EducationDegree">
+                                <option value="">-- Всички --</option>
+                                @foreach (var degree in Enum.GetValues<EducationDegree>())
+                                {
+                                    if (filters?.EducationDegree == degree)
+                                    {
+                                        <option value="@degree" selected="selected">@degree.GetDisplayName()</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@degree">@degree.GetDisplayName()</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="MinYearsOfExperience" class="form-label">Мин. опит с умения (год.)</label>
+                            <input type="number" class="form-control" id="MinYearsOfExperience"
+                                   name="MinYearsOfExperience" value="@filters?.MinYearsOfExperience" min="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="MaxYearsOfExperience" class="form-label">Макс. опит с умения (год.)</label>
+                            <input type="number" class="form-control" id="MaxYearsOfExperience"
+                                   name="MaxYearsOfExperience" value="@filters?.MaxYearsOfExperience" min="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="MinWorkExperienceYears" class="form-label">Мин. трудов стаж (год.)</label>
+                            <input type="number" class="form-control" id="MinWorkExperienceYears"
+                                   name="MinWorkExperienceYears" value="@filters?.MinWorkExperienceYears" min="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="MaxWorkExperienceYears" class="form-label">Макс. трудов стаж (год.)</label>
+                            <input type="number" class="form-control" id="MaxWorkExperienceYears"
+                                   name="MaxWorkExperienceYears" value="@filters?.MaxWorkExperienceYears" min="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="HasSpecialtyExperience" class="form-label">Опит в специалността</label>
+                            <select class="form-select" id="HasSpecialtyExperience" name="HasSpecialtyExperience">
+                                <option value="">-- Всички --</option>
+                                <option value="true" selected="@(filters?.HasSpecialtyExperience == true)">Има опит в специалността</option>
+                                <option value="false" selected="@(filters?.HasSpecialtyExperience == false)">Няма опит в специалността</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="CreatedAfter" class="form-label">Създаден след</label>
+                            <input type="text" class="form-control" id="CreatedAfter" name="CreatedAfter"
+                                   value="@filters?.CreatedAfter?.ToString("dd-MM-yyyy")" placeholder="дд-мм-гггг">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="CreatedBefore" class="form-label">Създаден преди</label>
+                            <input type="text" class="form-control" id="CreatedBefore" name="CreatedBefore"
+                                   value="@filters?.CreatedBefore?.ToString("dd-MM-yyyy")" placeholder="дд-мм-гггг">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="SortBy" class="form-label">Сортиране</label>
+                            <select class="form-select" id="SortBy" name="SortBy">
+                                <option value="">-- Всички --</option>
+                                <option value="name" selected="@(filters?.SortBy == "name")">Име</option>
+                                <option value="email" selected="@(filters?.SortBy == "email")">Имейл</option>
+                                <option value="created" selected="@(filters?.SortBy == "created")">Дата на създаване</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="PageSize" class="form-label">Размер</label>
+                            <select class="form-select" id="PageSize" name="PageSize">
+                                <option value="10" selected="@(filters?.PageSize == 10)">10</option>
+                                <option value="25" selected="@(filters?.PageSize == 25)">25</option>
+                                <option value="50" selected="@(filters?.PageSize == 50)">50</option>
+                                <option value="100" selected="@(filters?.PageSize == 100)">100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-filter-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Изчисти
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Приложи филтри
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Results Info -->
+    @if (totalCount > 0)
+    {
+        <div class="alert alert-info mb-3">
+            <i class="bi bi-info-circle me-2"></i>
+            Показани @Model.Count() от @totalCount кандидати
+        </div>
+    }
+
+    <!-- Candidates List -->
+    @if (!Model.Any())
+    {
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-people display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">Няма намерени кандидати</h4>
+                <p class="text-muted">Кандидатите ще се появат тук, когато потребители кандидатстват за вашите позиции</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        @using (Html.BeginForm("BulkDownloadCVs", "Candidates", FormMethod.Post, new { @class = "mb-4" }))
+        {
+            @Html.AntiForgeryToken()
+            <div id="bulkDownloadAlert" class="alert alert-success d-none mb-3" role="alert">
+                <div class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <div id="bulkDownloadAlertMessage" class="flex-grow-1"></div>
+                    <button type="button" class="btn-close ms-2" aria-label="Close" id="bulkDownloadAlertClose"></button>
+                </div>
+            </div>
+            <div class="bulk-action-toolbar mb-3">
+                <div>
+                    <div class="fw-semibold">Действия върху избрани кандидати</div>
+                    <div class="text-muted small">Изберете кандидати и изтеглете автобиографиите им като архив.</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <button type="button" class="btn btn-outline-secondary" id="toggleSelectAllCandidatesBtn">
+                        <i class="bi bi-check2-square me-1"></i><span id="toggleSelectAllCandidatesText">Избери всички</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-zip me-1"></i>Изтегли автобиографиите като архив
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                @foreach (var candidate in Model)
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 candidate-card">
+                            <div class="card-header bg-gradient text-white d-flex justify-content-between align-items-center gap-2">
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-0 text-truncate">
+                                        <i class="bi bi-person-circle me-2"></i>@candidate.FullName
+                                    </h5>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    @if (candidate.HasCV)
+                                    {
+                                        <span class="badge bg-light text-primary" title="Има автобиография">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </span>
+                                    }
+                                    <input class="form-check-input mt-0 candidate-select-checkbox" type="checkbox" name="selectedCandidateIds" value="@candidate.Id" aria-label="Избери @candidate.FullName" />
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">
+                                        <i class="bi bi-envelope me-1"></i>
+                                        <span class="text-truncate">@candidate.Email</span>
+                                    </small>
+                                    @if (!string.IsNullOrEmpty(candidate.Phone))
+                                    {
+                                        <small class="text-muted d-block mt-1">
+                                            <i class="bi bi-telephone me-1"></i>@candidate.Phone
+                                        </small>
+                                    }
+                                </div>
+
+                                <div class="d-flex gap-2 mb-3 flex-wrap">
+                                    <span class="badge bg-info-subtle text-info border border-info">
+                                        <i class="bi bi-lightbulb me-1"></i>@candidate.SkillCount Умения
+                                    </span>
+                                    <span class="badge bg-success-subtle text-success border border-success">
+                                        <i class="bi bi-mortarboard me-1"></i>@candidate.EducationCount Образование
+                                    </span>
+                                </div>
+
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar me-1"></i>
+                                    Добавен @candidate.CreatedAt.ToString("dd-MM-yyyy")
+                                </small>
+                            </div>
+                            <div class="card-footer bg-light d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@candidate.Id"
+                                   class="btn btn-sm btn-outline-primary w-100">
+                                    <i class="bi bi-eye me-1"></i>Вижте профила
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <nav aria-label="Candidates pagination">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@BuildPageUrl(currentPage - 1)">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" href="@BuildPageUrl(i)">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" href="@BuildPageUrl(currentPage + 1)">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+@section Styles {
+    <style>
+        .candidate-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const bulkDownloadForm = document.querySelector('form[action*="BulkDownloadCVs"]');
+            const toggleButton = document.getElementById('toggleSelectAllCandidatesBtn');
+            const toggleText = document.getElementById('toggleSelectAllCandidatesText');
+            const checkboxes = Array.from(document.querySelectorAll('.candidate-select-checkbox'));
+            const downloadAlert = document.getElementById('bulkDownloadAlert');
+            const downloadAlertMessage = document.getElementById('bulkDownloadAlertMessage');
+            const downloadAlertClose = document.getElementById('bulkDownloadAlertClose');
+            const submitButton = bulkDownloadForm ? bulkDownloadForm.querySelector('button[type="submit"]') : null;
+
+            function showDownloadAlert(message, kind) {
+                if (!downloadAlert || !downloadAlertMessage) {
+                    return;
+                }
+
+                downloadAlert.classList.remove('alert-success', 'alert-info', 'alert-danger');
+                downloadAlert.classList.add(kind === 'danger' ? 'alert-danger' : kind === 'info' ? 'alert-info' : 'alert-success');
+                downloadAlertMessage.textContent = message;
+                downloadAlert.classList.remove('d-none');
+            }
+
+            function hideDownloadAlert() {
+                if (downloadAlert) {
+                    downloadAlert.classList.add('d-none');
+                }
+            }
+
+            function base64DecodeUtf8(str) {
+                try {
+                    return decodeURIComponent(atob(str).split('').map(function(c) {
+                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                    }).join(''));
+                } catch {
+                    return str; // Fallback if decoding fails
+                }
+            }
+
+            function setDownloadingState(isDownloading) {
+                if (!submitButton) {
+                    return;
+                }
+
+                submitButton.disabled = isDownloading;
+                submitButton.innerHTML = isDownloading
+                    ? '<span class="spinner-border spinner-border-sm me-1"></span>Изтегляне...'
+                    : '<i class="bi bi-file-earmark-zip me-1"></i>Изтегли автобиографиите като архив';
+            }
+
+            function syncToggleText() {
+                const allSelected = checkboxes.every(checkbox => checkbox.checked);
+                toggleText.textContent = allSelected ? 'Изчисти всички' : 'Избери всички';
+            }
+
+            async function downloadBulkArchive(form) {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    let errorMessage = 'Грешка при изтегляне на CV-тата.';
+
+                    try {
+                        const errorData = await response.json();
+                        if (errorData && errorData.message) {
+                            errorMessage = errorData.message;
+                        }
+                    } catch {
+                        const errorText = await response.text();
+                        if (errorText) {
+                            errorMessage = errorText;
+                        }
+                    }
+
+                    showDownloadAlert(errorMessage, 'danger');
+                    return;
+                }
+
+                const fileNameMatch = /filename\*?=(?:UTF-8''|\")?([^\";]+)/i.exec(response.headers.get('content-disposition') || '');
+                const fileName = fileNameMatch ? decodeURIComponent(fileNameMatch[1].replace(/\"/g, '')) : 'candidate-cvs.zip';
+                const successMessageRaw = response.headers.get('X-Download-Success-Message');
+                const infoMessageRaw = response.headers.get('X-Download-Info-Message');
+                const successMessage = successMessageRaw ? base64DecodeUtf8(successMessageRaw) : 'CV архивът е готов за изтегляне.';
+                const infoMessage = infoMessageRaw ? base64DecodeUtf8(infoMessageRaw) : null;
+
+                showDownloadAlert(infoMessage ? `${successMessage} ${infoMessage}` : successMessage, infoMessage ? 'info' : 'success');
+
+                const blob = await response.blob();
+                const downloadUrl = URL.createObjectURL(blob);
+                const anchor = document.createElement('a');
+                anchor.href = downloadUrl;
+                anchor.download = fileName;
+                document.body.appendChild(anchor);
+                anchor.click();
+                anchor.remove();
+                URL.revokeObjectURL(downloadUrl);
+            }
+
+            if (downloadAlertClose) {
+                downloadAlertClose.addEventListener('click', hideDownloadAlert);
+            }
+
+            if (bulkDownloadForm) {
+                bulkDownloadForm.addEventListener('submit', async function (event) {
+                    event.preventDefault();
+
+                    if (checkboxes.length === 0) {
+                        showDownloadAlert('Няма налични кандидати за избор.', 'danger');
+                        return;
+                    }
+
+                    setDownloadingState(true);
+                    hideDownloadAlert();
+
+                    try {
+                        await downloadBulkArchive(bulkDownloadForm);
+                    } catch {
+                        showDownloadAlert('Грешка при изтегляне на CV-тата.', 'danger');
+                    } finally {
+                        setDownloadingState(false);
+                    }
+                });
+            }
+
+            if (toggleButton && toggleText && checkboxes.length > 0) {
+                toggleButton.addEventListener('click', function () {
+                    const allSelected = checkboxes.every(checkbox => checkbox.checked);
+                    const nextValue = !allSelected;
+
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = nextValue;
+                    });
+
+                    syncToggleText();
+                });
+
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', syncToggleText);
+                });
+
+                syncToggleText();
+            }
+        })();
+    </script>
+}

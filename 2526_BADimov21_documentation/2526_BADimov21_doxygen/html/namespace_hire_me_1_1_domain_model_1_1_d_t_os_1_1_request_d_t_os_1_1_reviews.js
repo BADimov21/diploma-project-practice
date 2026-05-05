@@ -1,0 +1,5 @@
+var namespace_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_reviews =
+[
+    [ "CreateReviewRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_reviews_1_1_create_review_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_reviews_1_1_create_review_request" ],
+    [ "UpdateReviewRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_reviews_1_1_update_review_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_reviews_1_1_update_review_request" ]
+];

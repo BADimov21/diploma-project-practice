@@ -1,0 +1,158 @@
+@*
+    Add Skill to Candidate - Form for adding a skill to candidate's profile
+*@
+@model HireMe.Web.Models.ViewModels.AddCandidateSkillViewModel
+@{
+    ViewData["Title"] = "Добави умение";
+    var candidateId = ViewBag.CandidateId as int?;
+    var candidateName = ViewBag.CandidateName as string;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a asp-action="Details" asp-route-id="@candidateId" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Обратно
+                </a>
+            </div>
+
+            <!-- Add Skill Form Card -->
+            <div class="card">
+                <div class="card-header bg-gradient text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-lightbulb me-2"></i>Добави умение
+                    </h3>
+                    @if (!string.IsNullOrEmpty(candidateName))
+                    {
+                        <small class="d-block mt-1">for @candidateName</small>
+                    }
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddSkill" method="post">
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+
+                        <!-- Hidden field for CandidateId -->
+                        <input asp-for="CandidateId" type="hidden" />
+
+                        <!-- Skill Name Input -->
+                        <div class="mb-3">
+                            <label asp-for="SkillName" class="form-label">
+                                <i class="bi bi-tag me-1"></i>Име на умението <span class="text-danger">*</span>
+                            </label>
+                            <div class="position-relative">
+                                <input asp-for="SkillName" type="text" class="form-control" 
+                                       placeholder="напр. C#, JavaScript..." 
+                                       autocomplete="off" 
+                                       id="skillInput"
+                                       oninput="filterSkills()" />
+                                <div id="skillSuggestions" class="list-group position-absolute w-100 shadow-sm" style="display: none; z-index: 1000; max-height: 200px; overflow-y: auto;"></div>
+                            </div>
+                            <span asp-validation-for="SkillName" class="text-danger"></span>
+                            <div class="form-text">
+                                Пишете за търсене...
+                            </div>
+                        </div>
+
+                        <script>
+                            const allSkills = @Html.Raw(Json.Serialize(ViewBag.Skills ?? new List<string>()));
+                            const input = document.getElementById('skillInput');
+                            const suggestions = document.getElementById('skillSuggestions');
+
+                            console.log('Loaded skills:', allSkills.length);
+
+                            function filterSkills() {
+                                const value = input.value.trim().toLowerCase();
+                                suggestions.innerHTML = '';
+
+                                if (value.length === 0) {
+                                    suggestions.style.display = 'none';
+                                    return;
+                                }
+
+                                const matches = allSkills.filter(skill => 
+                                    skill.toLowerCase().includes(value)
+                                ).slice(0, 10);
+
+                                if (matches.length > 0) {
+                                    matches.forEach(skill => {
+                                        const item = document.createElement('button');
+                                        item.type = 'button';
+                                        item.className = 'list-group-item list-group-item-action';
+                                        item.textContent = skill;
+                                        item.onclick = () => {
+                                            input.value = skill;
+                                            suggestions.style.display = 'none';
+                                        };
+                                        suggestions.appendChild(item);
+                                    });
+                                    suggestions.style.display = 'block';
+                                } else {
+                                    const item = document.createElement('div');
+                                    item.className = 'list-group-item text-muted';
+                                    item.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Enter за ново умение: <strong>' + input.value + '</strong>';
+                                    suggestions.appendChild(item);
+                                    suggestions.style.display = 'block';
+                                }
+                            }
+
+                            // Close suggestions when clicking outside
+                            document.addEventListener('click', (e) => {
+                                if (!input.contains(e.target) && !suggestions.contains(e.target)) {
+                                    suggestions.style.display = 'none';
+                                }
+                            });
+                        </script>
+
+                        <!-- Started Skill At -->
+                        <div class="mb-3">
+                            <label asp-for="StartedSkillAt" class="form-label">
+                                <i class="bi bi-calendar-check me-1"></i>Начало
+                            </label>
+                            <input asp-for="StartedSkillAt" type="date" class="form-control" />
+                            <span asp-validation-for="StartedSkillAt" class="text-danger"></span>
+                            <div class="form-text">
+                                Кога е започнал кандидатът...
+                            </div>
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Годините опит се изчисляват автоматично.
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-action="Details" asp-route-id="@candidateId" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Отказ
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i>Добави умение
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card mt-3 border-info">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0 text-white">
+                        <i class="bi bi-lightbulb me-2"></i>Как работи
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">
+                        Просто въведете име на умение. Ако вече съществува, ще бъде добавено към профила. Ако е ново, ще бъде автоматично създадено.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

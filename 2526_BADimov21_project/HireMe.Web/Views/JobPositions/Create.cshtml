@@ -1,0 +1,249 @@
+@*
+    Create Job Position - Form for HR/Admin to create new job posting
+    Allows adding job details, required skills with weights, and description
+*@
+@model HireMe.Web.Models.ViewModels.CreateJobPositionViewModel
+@{
+    ViewData["Title"] = "Създай работна позиция";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0 text-white">
+                        <i class="bi bi-plus-circle me-2"></i>Създай нова работна позиция
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" id="createJobPositionForm">
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">Заглавие</label>
+                            <input asp-for="Title" class="form-control" placeholder="напр. Старши софтуерен инженер" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Описание</label>
+                            <textarea asp-for="Description" class="form-control" rows="6" 
+                                      placeholder="Подробно описание на позицията, отговорностите и изискванията..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Изисквани умения
+                                <a asp-controller="Skills" asp-action="Index" class="btn btn-sm btn-outline-secondary ms-2" target="_blank">
+                                    <i class="bi bi-list-ul"></i> Виж всички умения
+                                </a>
+                            </label>
+                            
+                            <!-- Skill Input with Autocomplete -->
+                            <div class="position-relative mb-3">
+                                <input type="text" id="skillSearchInput" class="form-control" 
+                                       placeholder="Пишете за търсене..." autocomplete="off" />
+                                <div id="skillSearchResults" class="list-group position-absolute w-100 shadow-sm" 
+                                     style="display: none; z-index: 1000; max-height: 200px; overflow-y: auto;"></div>
+                            </div>
+
+                            <!-- Selected Skills as Tags -->
+                            <div id="selectedSkillsContainer" class="border rounded p-3 bg-light mb-2" style="min-height: 100px;">
+                                <div id="selectedSkillsList" class="d-flex flex-wrap gap-2">
+                                    <small class="text-muted w-100">Няма избрани умения...</small>
+                                </div>
+                            </div>
+
+                            <small class="form-text text-muted">
+                                Пишете за търсене или добавете нови. Натиснете тага, за да го премахнете.
+                            </small>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i>Обратно
+                            </a>
+                            <button type="submit" id="createJobPositionBtn" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i>Създай позиция
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Available skills data (filter out any null/undefined entries)
+        const availableSkillsRaw = @Html.Raw(Json.Serialize(Model.AvailableSkills));
+        const availableSkills = Array.isArray(availableSkillsRaw) 
+            ? availableSkillsRaw.filter(s => s && s.id && s.name)
+            : [];
+        const selectedSkills = new Map(); // Map<skillName, skillId>
+
+        const searchInput = document.getElementById('skillSearchInput');
+        const searchResults = document.getElementById('skillSearchResults');
+        const selectedList = document.getElementById('selectedSkillsList');
+        const createForm = document.getElementById('createJobPositionForm');
+        const createBtn = document.getElementById('createJobPositionBtn');
+        const preselectedSkillIds = @Html.Raw(Json.Serialize(ViewBag.SelectedSkillIds ?? new List<int>()));
+        const preselectedSkillNames = @Html.Raw(Json.Serialize(ViewBag.SkillNames ?? new List<string>()));
+
+        console.log('Loaded skills for job position:', availableSkills.length);
+        console.log('Skills data:', availableSkills);
+
+        // Filter and show skill suggestions
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim().toLowerCase();
+            searchResults.innerHTML = '';
+
+            if (query.length === 0) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            // Filter skills not already selected (with null checks and lowercase property names)
+            const matches = availableSkills.filter(skill => 
+                skill && skill.name && 
+                skill.name.toLowerCase().includes(query) && 
+                !selectedSkills.has(skill.name)
+            ).slice(0, 10);
+
+            if (matches.length > 0) {
+                matches.forEach(skill => {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'list-group-item list-group-item-action';
+                    item.textContent = skill.name;
+                    item.onclick = () => addSkill(skill.name, skill.id);
+                    searchResults.appendChild(item);
+                });
+                searchResults.style.display = 'block';
+            } else {
+                const item = document.createElement('div');
+                item.className = 'list-group-item list-group-item-action text-primary';
+                item.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Натиснете Enter за добавяне на ново умение: <strong>' + query + '</strong>';
+                searchResults.appendChild(item);
+                searchResults.style.display = 'block';
+            }
+        });
+
+        // Add skill on Enter key
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const skillName = this.value.trim();
+                if (skillName && !selectedSkills.has(skillName)) {
+                    // Check if exists in available skills (with null checks and lowercase properties)
+                    const existing = availableSkills.find(s => 
+                        s && s.name && s.name.toLowerCase() === skillName.toLowerCase()
+                    );
+                    addSkill(skillName, existing ? existing.id : null);
+                }
+            }
+        });
+
+        // Close suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Add skill to selected list
+        function addSkill(skillName, skillId) {
+            if (selectedSkills.has(skillName)) return;
+
+            selectedSkills.set(skillName, skillId);
+            
+            // Remove "no skills" message if present
+            if (selectedList.querySelector('.text-muted')) {
+                selectedList.innerHTML = '';
+            }
+
+            // Create skill tag
+            const tag = document.createElement('div');
+            tag.className = 'badge bg-primary d-flex align-items-center gap-2 p-2';
+            tag.style.fontSize = '0.9rem';
+            tag.innerHTML = `
+                <span>${skillName}</span>
+                <button type="button" class="btn-close btn-close-white" style="font-size: 0.7rem;" 
+                        onclick="removeSkill('${skillName.replace(/'/g, "\\'")}')"></button>
+                <input type="hidden" name="selectedSkillIds" value="${skillId || 0}" />
+                <input type="hidden" name="skillNames" value="${skillName}" />
+                <input type="hidden" name="isRequired" value="true" />
+                <input type="hidden" name="weights" value="0.5" />
+            `;
+            selectedList.appendChild(tag);
+
+            // Clear input and hide suggestions
+            searchInput.value = '';
+            searchResults.style.display = 'none';
+        }
+
+        // Restore selections after server-side validation errors.
+        if (Array.isArray(preselectedSkillNames) && preselectedSkillNames.length > 0) {
+            for (let i = 0; i < preselectedSkillNames.length; i++) {
+                const name = (preselectedSkillNames[i] || '').toString().trim();
+                if (!name) {
+                    continue;
+                }
+
+                const id = Array.isArray(preselectedSkillIds) && i < preselectedSkillIds.length
+                    ? preselectedSkillIds[i]
+                    : 0;
+
+                addSkill(name, id || 0);
+            }
+        }
+
+        // Remove skill from selected list
+        function removeSkill(skillName) {
+            selectedSkills.delete(skillName);
+            
+            // Find and remove the tag
+            const tags = selectedList.querySelectorAll('.badge');
+            tags.forEach(tag => {
+                if (tag.querySelector('span').textContent === skillName) {
+                    tag.remove();
+                }
+            });
+
+            // Show "no skills" message if empty
+            if (selectedSkills.size === 0) {
+                selectedList.innerHTML = '<small class="text-muted w-100">Няма избрани умения...</small>';
+            }
+        }
+
+        // Ensure first click always submits once, then prevent accidental double submit.
+        if (createForm && createBtn) {
+            let isSubmitting = false;
+
+            createBtn.addEventListener('click', function(e) {
+                if (isSubmitting) {
+                    e.preventDefault();
+                    return;
+                }
+
+                e.preventDefault();
+                createForm.requestSubmit();
+            });
+
+            createForm.addEventListener('submit', function(e) {
+                if (isSubmitting) {
+                    e.preventDefault();
+                    return;
+                }
+
+                isSubmitting = true;
+                createBtn.disabled = true;
+                createBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Създаване...';
+            });
+        }
+    </script>
+}

@@ -1,0 +1,4 @@
+var _create_application_request_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.RequestDTOs.Applications.CreateApplicationRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_applications_1_1_create_application_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_applications_1_1_create_application_request" ]
+];

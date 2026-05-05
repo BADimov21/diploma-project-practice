@@ -1,0 +1,166 @@
+@*
+    Edit Education - Form for editing candidate's education entry
+*@
+@model HireMe.Web.Models.ViewModels.CandidateEducationViewModel
+@{
+    ViewData["Title"] = "Редактирай образованието";
+    var candidateId = ViewBag.CandidateId as int?;
+    var candidateName = ViewBag.CandidateName as string;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a asp-action="Details" asp-route-id="@candidateId" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Обратно
+                </a>
+            </div>
+
+            <!-- Edit Education Form Card -->
+            <div class="card">
+                <div class="card-header bg-gradient text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>Редактирай образованието
+                    </h3>
+                    @if (!string.IsNullOrEmpty(candidateName))
+                    {
+                        <small class="d-block mt-1">for @candidateName</small>
+                    }
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditEducation" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CandidateId" />
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+
+                        <!-- Institution -->
+                        <div class="mb-3">
+                            <label asp-for="Institution" class="form-label">
+                                <i class="bi bi-building me-1"></i>Институция <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Institution" class="form-control" required
+                                   placeholder="напр. СУ 'Св. Климент Охридски'..." />
+                            <span asp-validation-for="Institution" class="text-danger"></span>
+                        </div>
+
+                        <!-- Degree -->
+                        <div class="mb-3">
+                            <label asp-for="Degree" class="form-label">
+                                <i class="bi bi-award me-1"></i>Степен <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="Degree" asp-items="Html.GetEnumSelectList<EducationDegree>()" class="form-select" required>
+                                <option value="">-- Изберете степен --</option>
+                            </select>
+                            <span asp-validation-for="Degree" class="text-danger"></span>
+                        </div>
+
+                        <!-- Field of Study -->
+                        <div class="mb-3">
+                            <label asp-for="FieldOfStudy" class="form-label">
+                                <i class="bi bi-bookmark me-1"></i>Специалност
+                            </label>
+                            <input asp-for="FieldOfStudy" class="form-control" 
+                                   placeholder="e.g. Computer Science, Software Engineering..." />
+                            <span asp-validation-for="FieldOfStudy" class="text-danger"></span>
+                        </div>
+
+                        <!-- Start Date -->
+                        <div class="mb-3">
+                            <label asp-for="StartDate" class="form-label">
+                                <i class="bi bi-calendar-check me-1"></i>Начална дата <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="StartDate" type="date" class="form-control" required />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+
+                        <!-- Currently Enrolled Checkbox -->
+                        <div class="mb-3 form-check">
+                            <input asp-for="IsCurrentlyEnrolled" type="checkbox" class="form-check-input" 
+                                   id="currentlyEnrolledCheck" onchange="toggleEndDate()" />
+                            <label asp-for="IsCurrentlyEnrolled" class="form-check-label" for="currentlyEnrolledCheck">
+                                Записан в момента
+                            </label>
+                        </div>
+
+                        <!-- End Date -->
+                        <div class="mb-3" id="endDateContainer">
+                            <label asp-for="EndDate" class="form-label">
+                                <i class="bi bi-calendar-x me-1"></i>Крайна дата
+                            </label>
+                            <input asp-for="EndDate" type="date" class="form-control" />
+                            <span asp-validation-for="EndDate" class="text-danger"></span>
+                            <div class="form-text">
+                                Оставете празно ако сте записан
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">
+                                <i class="bi bi-chat-left-text me-1"></i>Описание
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="4" 
+                                      placeholder="Описание на образованието..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-action="Details" asp-route-id="@candidateId" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i>Отказ
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>Запази промените
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Delete Option -->
+            <div class="card mt-3 border-danger">
+                <div class="card-header bg-danger-subtle">
+                    <h6 class="mb-0 text-danger">
+                        <i class="bi bi-trash me-2"></i>Изтрий образованието
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">Премахни това образование</p>
+                    <form asp-action="DeleteEducation" asp-route-id="@Model.Id" method="post" 
+                          data-confirm="Сигурни ли сте?">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Изтрий образованието
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        function toggleEndDate() {
+            var isEnrolled = document.getElementById('currentlyEnrolledCheck').checked;
+            var endDateContainer = document.getElementById('endDateContainer');
+            var endDateInput = document.querySelector('input[name="EndDate"]');
+            
+            if (isEnrolled) {
+                endDateContainer.style.display = 'none';
+                endDateInput.value = '';
+                endDateInput.removeAttribute('required');
+            } else {
+                endDateContainer.style.display = 'block';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleEndDate();
+        });
+    </script>
+}

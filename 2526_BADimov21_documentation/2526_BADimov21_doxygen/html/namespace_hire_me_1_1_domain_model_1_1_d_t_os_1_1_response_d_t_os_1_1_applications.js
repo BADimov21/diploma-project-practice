@@ -1,0 +1,4 @@
+var namespace_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_applications =
+[
+    [ "ApplicationResponse", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_applications_1_1_application_response.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_applications_1_1_application_response" ]
+];

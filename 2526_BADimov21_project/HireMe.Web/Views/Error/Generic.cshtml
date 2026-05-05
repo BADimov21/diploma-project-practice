@@ -1,0 +1,54 @@
+@*
+    Generic Error Page - Displays generic error message with status code for unhandled exceptions
+*@
+@model int?
+@{
+    ViewData["Title"] = "Нещо се обърка";
+}
+
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8 text-center">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <!-- Error Icon -->
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-octagon-fill text-danger" style="font-size: 6rem;"></i>
+                    </div>
+
+                    <!-- Error Code -->
+                    <h1 class="display-1 fw-bold text-primary mb-3">@(Model ?? 500)</h1>
+
+                    <!-- Error Title -->
+                    <h2 class="h3 mb-3">Нещо се обърка</h2>
+
+                    <!-- Error Description -->
+                    <p class="text-muted mb-4">
+                        Възникна неочаквана грешка. Опитайте отново или се свържете с поддръжката.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+                            <i class="bi bi-house-door-fill me-2"></i>Към началото
+                        </a>
+                        <button onclick="history.back()" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>Обратно
+                        </button>
+                        <button onclick="location.reload()" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Опитай отново
+                        </button>
+                    </div>
+
+                    <!-- Information Box -->
+                    <div class="mt-5 pt-4 border-top">
+                        <div class="alert alert-light mb-0" role="alert">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Ако проблемът продължи, моля свържете се с техническата поддръжка.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

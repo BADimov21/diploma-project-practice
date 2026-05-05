@@ -1,0 +1,4 @@
+var _create_interview_request_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.RequestDTOs.Interviews.CreateInterviewRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_interviews_1_1_create_interview_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_interviews_1_1_create_interview_request" ]
+];

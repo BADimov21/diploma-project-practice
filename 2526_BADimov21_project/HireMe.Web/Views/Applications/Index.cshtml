@@ -1,0 +1,601 @@
+﻿@*
+    Applications Index - Lists all job applications with filtering and search
+    Shows different views for Candidates (their applications) vs HR/Admin (all applications)
+*@
+@model HireMe.Web.Models.ViewModels.ApplicationsIndexViewModel
+@{
+    ViewData["Title"] = "Кандидатури";
+
+    string BuildPageUrl(int pageNumber)
+    {
+        var queryParams = new List<KeyValuePair<string, string?>>
+        {
+            new("page", pageNumber.ToString()),
+            new("pageSize", Model.Pagination.PageSize.ToString())
+        };
+
+        if (!string.IsNullOrWhiteSpace(Model.Filter.SearchTerm))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("SearchTerm", Model.Filter.SearchTerm));
+        }
+
+        if (!string.IsNullOrWhiteSpace(Model.Filter.JobPositionTitle))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("JobPositionTitle", Model.Filter.JobPositionTitle));
+        }
+
+        if (Model.Filter.Status.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("Status", Model.Filter.Status.Value.ToString()));
+        }
+
+        if (!string.IsNullOrWhiteSpace(Model.Filter.Source))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("Source", Model.Filter.Source));
+        }
+
+        if (Model.Filter.AppliedAfter.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("AppliedAfter", Model.Filter.AppliedAfter.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (Model.Filter.AppliedBefore.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("AppliedBefore", Model.Filter.AppliedBefore.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (Model.Filter.MinAverageScore.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("MinAverageScore", Model.Filter.MinAverageScore.Value.ToString()));
+        }
+
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action(nameof(Index), "Applications")!, queryParams);
+    }
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold text-gradient mb-1">
+                        <i class="bi bi-file-earmark-text-fill me-2"></i>Кандидатури
+                    </h1>
+                    <p class="text-muted mb-0">
+                        @if (Model.CurrentUserRole == "Candidate")
+                        {
+                            <text>Преглед и проследяване на вашите кандидатури</text>
+                        }
+                        else if (Model.CurrentUserRole == "HR")
+                        {
+                            <text>Управлявайте кандидатурите за позициите Ви</text>
+                        }
+                        else
+                        {
+                            <text>Управлявай всички кандидатури в системата</text>
+                        }
+                    </p>
+                </div>
+                <div>
+                    <span class="badge bg-primary fs-6">@Model.TotalCount Кандидатур@(Model.TotalCount != 1 ? "и" : "а")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card shadow-sm material-filter-card mb-4">
+        <div class="card-header bg-gradient">
+            <h5 class="mb-0 text-white">
+                <i class="bi bi-funnel-fill me-2"></i>Филтриране
+            </h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="material-filter-shell">
+                <div class="material-filter-primary">
+                    <div>
+                        <label asp-for="Filter.SearchTerm" class="form-label">Търсене</label>
+                        @if (Model.CurrentUserRole == "Candidate")
+                        {
+                            <input asp-for="Filter.SearchTerm" class="form-control" placeholder="Позиция, източник..." />
+                        }
+                        else
+                        {
+                            <input asp-for="Filter.SearchTerm" class="form-control" placeholder="Кандидат, имейл, позиция, източник..." />
+                        }
+                    </div>
+                    <button type="button"
+                            class="btn btn-outline-secondary material-filter-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#applicationsAdvancedFilters"
+                            aria-expanded="false"
+                            aria-controls="applicationsAdvancedFilters">
+                        <i class="bi bi-sliders2 me-1"></i>
+                        <span class="filter-toggle-text">Покажи допълнителни филтри</span>
+                        <i class="bi bi-chevron-down filter-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="collapse material-filter-advanced" id="applicationsAdvancedFilters">
+                    <div class="row g-3">
+                        @if (Model.CurrentUserRole == "HR" || Model.CurrentUserRole == "Admin")
+                        {
+                            <div class="col-md-4">
+                                <label asp-for="Filter.JobPositionTitle" class="form-label">По позиция</label>
+                                <input asp-for="Filter.JobPositionTitle" class="form-control" placeholder="Търсете по заглавие на позиция..." />
+                            </div>
+                        }
+
+                        <div class="col-md-3">
+                            <label asp-for="Filter.Status" class="form-label">Статус</label>
+                            <select asp-for="Filter.Status" class="form-select">
+                                <option value="">-- Всички статуси --</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Applied">Подаден</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Screening">Проверка</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Interview">Интервю</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.TechnicalTest">Технически тест</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Offer">Оферта предложена</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Hired">Нает</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Rejected">Неодобрен</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label asp-for="Filter.AppliedAfter" class="form-label">Кандидатствал след</label>
+                            <input asp-for="Filter.AppliedAfter" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+
+                        <div class="col-md-2">
+                            <label asp-for="Filter.AppliedBefore" class="form-label">Кандидатствал преди</label>
+                            <input asp-for="Filter.AppliedBefore" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+
+                        <div class="col-md-2">
+                            <label asp-for="Filter.MinAverageScore" class="form-label">Мин. оценка</label>
+                            <input asp-for="Filter.MinAverageScore" class="form-control" type="number" step="0.1" min="0" max="10" placeholder="0-10" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="material-filter-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Изчисти
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Приложи филтри
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Applications List -->
+    @if (Model.Applications.Any())
+    {
+        if (Model.CurrentUserRole == "HR" || Model.CurrentUserRole == "Admin")
+        {
+            <form asp-action="BulkUpdateStatus" method="post" class="mb-4" id="bulkStatusUpdateForm">
+                @Html.AntiForgeryToken()
+                <div class="bulk-action-toolbar mb-3">
+                    <div>
+                        <div class="fw-semibold">Групови промени на статуса</div>
+                        <div class="text-muted small">Изберете кандидатури и им задайте нов статус наведнъж.</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-end justify-content-end">
+                        <div>
+                            <label class="form-label" for="bulkNewStatus">Нов статус</label>
+                            <select class="form-select" id="bulkNewStatus" name="newStatus" required>
+                                <option value="">-- Изберете статус --</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Applied">Подаден</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Screening">Проверка</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Interview">Интервю</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.TechnicalTest">Технически тест</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Offer">Оферта предложена</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Hired">Нает</option>
+                                <option value="@HireMe.DomainModel.Enums.ApplicationStatus.Rejected">Неодобрен</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle me-1"></i>Актуализирай статусите
+                        </button>
+                    </div>
+                </div>
+
+                <div id="bulkFinalDecisionAlert" class="alert d-none mb-3 final-decision-alert" role="alert" style="border: 1px solid #ff6b6b;">
+                    <div class="d-flex gap-3 align-items-start w-100">
+                        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                        <div class="flex-grow-1 final-decision-alert-content">
+                            <div class="fw-semibold mb-2 final-decision-alert-title">Потвърждение на окончателно решение</div>
+                            <p class="mb-2 final-decision-alert-message" id="bulkFinalDecisionMessage"></p>
+                            <p class="mb-0 fw-semibold final-decision-alert-warning">
+                                Промяната до този статус е окончателна и не може да бъде върната впоследствие.
+                            </p>
+                            <div class="d-flex gap-2 flex-wrap mt-3 final-decision-alert-actions">
+                                <button type="button" class="btn btn-danger" id="confirmBulkFinalDecisionBtn">Потвърди</button>
+                                <button type="button" class="btn btn-outline-secondary" id="cancelBulkFinalDecisionBtn">Отказ</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    @foreach (var application in Model.Applications)
+                    {
+                        <div class="col-12 mb-3">
+                            <div class="card shadow-sm h-100 hover-lift">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3">
+                                            <div class="d-flex align-items-start gap-2">
+                                                <input class="form-check-input mt-1" type="checkbox" name="selectedApplicationIds" value="@application.Id" aria-label="Избери кандидатурата на @application.CandidateName" />
+                                                <div>
+                                                    <h5 class="card-title mb-1">
+                                                        <i class="bi bi-person-circle me-2"></i>@application.CandidateName
+                                                    </h5>
+                                                    <p class="text-muted small mb-0">
+                                                        <i class="bi bi-envelope me-1"></i>@application.CandidateEmail
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <div class="mb-1">
+                                                <i class="bi bi-briefcase me-2"></i>
+                                                <strong>@application.JobPositionTitle</strong>
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(application.Source))
+                                            {
+                                                <div class="text-muted small">
+                                                    <i class="bi bi-send me-1"></i>Източник: @application.Source
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <span class="badge @application.StatusBadgeClass fs-6">
+                                                @application.StatusDisplayName
+                                            </span>
+                                            @if (application.AverageScore.HasValue)
+                                            {
+                                                <div class="mt-2">
+                                                    <i class="bi bi-star-fill text-warning me-1"></i>
+                                                    <span class="fw-bold">@application.AverageScore.Value.ToString("F1")</span>/10
+                                                    <span class="text-muted small">(@application.ReviewCount ревю@(application.ReviewCount != 1 ? "та" : ""))</span>
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="text-muted small">
+                                                <i class="bi bi-calendar-event me-1"></i>Кандидатствал:
+                                            </div>
+                                            <div>@application.AppliedAt.ToString("dd-MM-yyyy")</div>
+                                            <div class="text-muted small">@application.AppliedAt.ToString("HH:mm")</div>
+                                        </div>
+
+                                        <div class="col-md-2 text-end">
+                                            <a asp-action="Details" asp-route-id="@application.Id" class="btn btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Детайли
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var application in Model.Applications)
+                {
+                    <div class="col-12 mb-3">
+                        <div class="card shadow-sm h-100 hover-lift">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3">
+                                        <h5 class="card-title mb-1">
+                                            <i class="bi bi-person-circle me-2"></i>@application.CandidateName
+                                        </h5>
+                                        <p class="text-muted small mb-0">
+                                            <i class="bi bi-envelope me-1"></i>@application.CandidateEmail
+                                        </p>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="mb-1">
+                                            <i class="bi bi-briefcase me-2"></i>
+                                            <strong>@application.JobPositionTitle</strong>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(application.Source))
+                                        {
+                                            <div class="text-muted small">
+                                                <i class="bi bi-send me-1"></i>Източник: @application.Source
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <span class="badge @application.StatusBadgeClass fs-6">
+                                            @application.StatusDisplayName
+                                        </span>
+                                        @if (application.AverageScore.HasValue)
+                                        {
+                                            <div class="mt-2">
+                                                <i class="bi bi-star-fill text-warning me-1"></i>
+                                                <span class="fw-bold">@application.AverageScore.Value.ToString("F1")</span>/10
+                                                <span class="text-muted small">(@application.ReviewCount ревю@(application.ReviewCount != 1 ? "та" : ""))</span>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <div class="text-muted small">
+                                            <i class="bi bi-calendar-event me-1"></i>Кандидатствал:
+                                        </div>
+                                        <div>@application.AppliedAt.ToString("dd-MM-yyyy")</div>
+                                        <div class="text-muted small">@application.AppliedAt.ToString("HH:mm")</div>
+                                    </div>
+
+                                    <div class="col-md-2 text-end">
+                                        <a asp-action="Details" asp-route-id="@application.Id" class="btn btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Детайли
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                </div>
+                <h4 class="text-muted mb-3">Няма намерени кандидатури</h4>
+                <p class="text-muted">
+                    @if (Model.CurrentUserRole == "Candidate")
+                    {
+                        <text>Все още не сте кандидатствали за позиции. Разгледайте наличните позиции, за да започнете.</text>
+                    }
+                    else if (Model.CurrentUserRole == "HR")
+                    {
+                        <text>Все още няма получени кандидатури за вашите позиции.</text>
+                    }
+                    else
+                    {
+                        <text>Няма кандидатури в системата, отговарящи на вашите критерии.</text>
+                    }
+                </p>
+                @if (Model.CurrentUserRole == "Candidate")
+                {
+                    <a asp-controller="JobPositions" asp-action="Index" class="btn btn-primary mt-3">
+                        <i class="bi bi-search"></i> Разгледайте позиции
+                    </a>
+                }
+            </div>
+        </div>
+    }
+
+    @if (Model.Pagination.TotalPages > 1)
+    {
+        var paginationRouteData = new Dictionary<string, string>
+        {
+            ["SearchTerm"] = Model.Filter.SearchTerm ?? "",
+            ["JobPositionTitle"] = Model.Filter.JobPositionTitle ?? "",
+            ["Status"] = Model.Filter.Status?.ToString() ?? "",
+            ["Source"] = Model.Filter.Source ?? "",
+            ["AppliedAfter"] = Model.Filter.AppliedAfter?.ToString("yyyy-MM-dd") ?? "",
+            ["AppliedBefore"] = Model.Filter.AppliedBefore?.ToString("yyyy-MM-dd") ?? "",
+            ["MinAverageScore"] = Model.Filter.MinAverageScore?.ToString() ?? "",
+            ["pageSize"] = Model.Pagination.PageSize.ToString()
+        };
+
+        <nav aria-label="Applications pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(!Model.Pagination.HasPrevious ? "disabled" : "")">
+                    <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage - 1)">Предишна</a>
+                </li>
+
+                @for (int i = 1; i <= Model.Pagination.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Pagination.CurrentPage ? "active" : "")">
+                        <a class="page-link" href="@BuildPageUrl(i)">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(!Model.Pagination.HasNext ? "disabled" : "")">
+                    <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage + 1)">Следваща</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .hover-lift {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .final-decision-alert {
+            background-color: #ffe3e3 !important;
+            border: 1px solid #ff8f8f !important;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            color: #5b1a1a !important;
+        }
+
+        .final-decision-alert.final-decision-alert-hired {
+            background-color: #dff4e2 !important;
+            border: 1px solid #86d39a !important;
+            color: #124924 !important;
+        }
+
+        .final-decision-alert.final-decision-alert-rejected {
+            background-color: #ffe3e3 !important;
+            border: 1px solid #ff8f8f !important;
+            color: #5b1a1a !important;
+        }
+
+        .final-decision-alert-content {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .final-decision-alert-title,
+        .final-decision-alert-message {
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.45;
+            color: inherit !important;
+        }
+
+        .final-decision-alert i {
+            color: inherit !important;
+        }
+
+        .final-decision-alert-title {
+            font-size: 1.05rem;
+        }
+
+        .final-decision-alert-message,
+        .final-decision-alert-warning {
+            font-size: 0.98rem;
+        }
+
+        .final-decision-alert-warning {
+            color: inherit !important;
+        }
+
+        .final-decision-alert-hired .final-decision-alert-warning {
+            color: inherit !important;
+        }
+
+        .final-decision-alert-actions .btn {
+            min-width: 8.5rem;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const bulkForm = document.getElementById('bulkStatusUpdateForm');
+            const bulkStatusSelect = document.getElementById('bulkNewStatus');
+            const alertElement = document.getElementById('bulkFinalDecisionAlert');
+            const messageElement = document.getElementById('bulkFinalDecisionMessage');
+            const confirmBtn = document.getElementById('confirmBulkFinalDecisionBtn');
+            const cancelBtn = document.getElementById('cancelBulkFinalDecisionBtn');
+            const submitBtn = bulkForm ? bulkForm.querySelector('button[type="submit"]') : null;
+
+            if (!bulkForm || !bulkStatusSelect || !alertElement || !messageElement || !confirmBtn || !cancelBtn || !submitBtn) {
+                return;
+            }
+
+            const finalStatuses = new Set([
+                '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Rejected)',
+                '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Hired)'
+            ]);
+
+            let hasConfirmed = false;
+            let isSubmitting = false;
+            let lastSafeBulkStatusValue = bulkStatusSelect.value;
+
+            function hideAlert() {
+                alertElement.classList.add('d-none');
+                alertElement.classList.remove('final-decision-alert-hired', 'final-decision-alert-rejected');
+            }
+
+            function showAlert(statusText) {
+                messageElement.textContent = `Сигурни ли сте, че искате да зададете статус "${statusText}" на избраните кандидатури?`;
+                
+                const selectedValue = bulkStatusSelect ? bulkStatusSelect.value : '';
+                alertElement.classList.remove('final-decision-alert-hired', 'final-decision-alert-rejected');
+                
+                if (selectedValue === '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Hired)') {
+                    alertElement.classList.add('final-decision-alert-hired');
+                } else if (selectedValue === '@((int)HireMe.DomainModel.Enums.ApplicationStatus.Rejected)') {
+                    alertElement.classList.add('final-decision-alert-rejected');
+                }
+                
+                alertElement.classList.remove('d-none');
+            }
+
+            function setSubmittingState() {
+                isSubmitting = true;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Актуализиране...';
+            }
+
+            function clearFinalDecisionState() {
+                hasConfirmed = false;
+                isSubmitting = false;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Актуализирай статусите';
+                hideAlert();
+            }
+
+            bulkStatusSelect.addEventListener('change', function () {
+                if (isSubmitting) {
+                    return;
+                }
+
+                if (finalStatuses.has(this.value)) {
+                    const selectedText = this.options[this.selectedIndex]?.text || 'избрания статус';
+                    showAlert(selectedText);
+                } else {
+                    lastSafeBulkStatusValue = this.value;
+                    hideAlert();
+                }
+            });
+
+            cancelBtn.addEventListener('click', function () {
+                if (isSubmitting) {
+                    return;
+                }
+
+                bulkStatusSelect.value = lastSafeBulkStatusValue;
+                clearFinalDecisionState();
+            });
+
+            bulkForm.addEventListener('submit', function (e) {
+                if (hasConfirmed) {
+                    return;
+                }
+
+                const selectedValue = bulkStatusSelect.value;
+                if (!finalStatuses.has(selectedValue)) {
+                    return;
+                }
+
+                e.preventDefault();
+
+                const selectedText = bulkStatusSelect.options[bulkStatusSelect.selectedIndex]?.text || 'избрания статус';
+                showAlert(selectedText);
+            });
+
+            confirmBtn.addEventListener('click', function () {
+                hasConfirmed = true;
+                setSubmittingState();
+                bulkForm.submit();
+            });
+        })();
+    </script>
+}

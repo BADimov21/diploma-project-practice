@@ -1,0 +1,326 @@
+@*
+    Main Layout - Master page layout with navigation, header, and footer
+    Used by all pages in the application
+*@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HireMe</title>
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon.png" asp-append-version="true" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/favicon.png" asp-append-version="true" />
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/hire-me_logo_no-bg.png" alt="HireMe Logo" width="40" height="40" class="me-2 logo-svg" />
+                    <span class="logo-text fw-bold">HireMe</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" 
+                               asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door-fill me-1"></i>Начало
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white @(ViewContext.RouteData.Values["controller"]?.ToString() == "JobPositions" ? "active" : "")" 
+                               asp-controller="JobPositions" asp-action="Index">
+                                <i class="bi bi-briefcase-fill me-1"></i>Позиции
+                            </a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("HR") || User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle @(new[] { "Candidates", "Applications", "Interviews", "Reviews" }.Contains(ViewContext.RouteData.Values["controller"]?.ToString()) ? "active" : "")" 
+                                       href="#" id="recruitmentDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-funnel-fill me-1"></i>Набиране
+                                    </a>
+                                    <ul class="dropdown-menu" aria-labelledby="recruitmentDropdown">
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Candidates" asp-action="Index">
+                                                <i class="bi bi-people-fill me-2"></i>Кандидати
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Applications" asp-action="Index">
+                                                <i class="bi bi-file-earmark-text-fill me-2"></i>Кандидатури
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Interviews" asp-action="Index">
+                                                <i class="bi bi-calendar-event-fill me-2"></i>Интервюта
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Reviews" asp-action="Index">
+                                                <i class="bi bi-star-fill me-2"></i>Ревюта
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Skills" asp-action="Index">
+                                                <i class="bi bi-lightbulb me-2"></i>Библиотека умения
+                                            </a>
+                                        </li>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Users" asp-action="Index">
+                                                    <i class="bi bi-shield-check me-2"></i>Управление потребители
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Analytics" ? "active" : "")" 
+                                       asp-controller="Analytics" asp-action="Dashboard">
+                                        <i class="bi bi-graph-up-arrow me-1"></i>Анализи
+                                    </a>
+                                </li>
+                            }
+                            @if (User.IsInRole("Candidate"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Applications" ? "active" : "")" 
+                                       asp-controller="Applications" asp-action="Index">
+                                        <i class="bi bi-file-earmark-text-fill me-1"></i>Моите кандидатури
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Candidates" && ViewContext.RouteData.Values["action"]?.ToString() == "Edit" ? "active" : "")" 
+                                       asp-controller="Candidates" asp-action="MyProfile">
+                                        <i class="bi bi-person-circle me-1"></i>Моят профил
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    @if (TempData["ErrorMessage"] is not null)
+    {
+        <div class="alert-notification alert-notification-danger">
+            <div class="container-fluid">
+                <div class="alert-content">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>@TempData["ErrorMessage"]</span>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.parentElement.parentElement.remove()"></button>
+                </div>
+            </div>
+        </div>
+    }
+    else if (TempData["SuccessMessage"] is not null)
+    {
+        <div class="alert-notification alert-notification-success">
+            <div class="container-fluid">
+                <div class="alert-content">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>@TempData["SuccessMessage"]</span>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.parentElement.parentElement.remove()"></button>
+                </div>
+            </div>
+        </div>
+    }
+    else if (TempData["InfoMessage"] is not null)
+    {
+        <div class="alert-notification alert-notification-info">
+            <div class="container-fluid">
+                <div class="alert-content">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>@TempData["InfoMessage"]</span>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.parentElement.parentElement.remove()"></button>
+                </div>
+            </div>
+        </div>
+    }
+    else if (TempData["NotificationTitle"] is not null)
+    {
+        <div class="alert-notification alert-notification-info">
+            <div class="container-fluid">
+                <div class="alert-content">
+                    <i class="bi bi-bell-fill"></i>
+                    <span><strong>@TempData["NotificationTitle"]</strong> &mdash; @TempData["NotificationMessage"]</span>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.parentElement.parentElement.remove()"></button>
+                </div>
+            </div>
+        </div>
+    }
+    
+    <main role="main" class="pb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="~/images/hire-me_logo_no-bg.png" alt="HireMe Logo" width="24" height="24" class="footer-logo" />
+                    <span>&copy; @DateTime.Now.Year HireMe - Информационна платформа за подбор на персонал</span>
+                </div>
+                <div>
+                    <a asp-controller="Home" asp-action="Privacy" class="footer-link">
+                        <i class="bi bi-shield-lock me-1"></i>Политика за поверителност
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Custom Confirmation Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-gradient text-white">
+                    <h5 class="modal-title" id="confirmModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Потвърждение
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="confirmModalBody">
+                    Сигурни ли сте, че искате да продължите?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>Отказ
+                    </button>
+                    <button type="button" class="btn btn-danger" id="confirmModalOk">
+                        <i class="bi bi-check-circle me-1"></i>ОК
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (User.Identity?.IsAuthenticated == true && (User.IsInRole("HR") || User.IsInRole("Admin") || User.IsInRole("Candidate")))
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+        <script>
+            (function () {
+                const currentUserId = '@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value';
+
+                if (!window.signalR) {
+                    return;
+                }
+
+                const connection = new signalR.HubConnectionBuilder()
+                    .withUrl('/hubs/notifications')
+                    .withAutomaticReconnect()
+                    .build();
+
+                function createAlert(notification) {
+                    const root = document.createElement('div');
+                    root.className = 'alert-notification alert-notification-info';
+
+                    root.innerHTML =
+                        '<div class="container-fluid">' +
+                            '<div class="alert-content">' +
+                                '<i class="bi bi-bell-fill"></i>' +
+                                '<span></span>' +
+                                '<button type="button" class="btn-close btn-close-white" aria-label="Close"></button>' +
+                            '</div>' +
+                        '</div>';
+
+                    const messageContainer = root.querySelector('span');
+                    const strong = document.createElement('strong');
+                    strong.textContent = notification.title || 'Ново известие';
+                    messageContainer.appendChild(strong);
+                    messageContainer.appendChild(document.createTextNode(' - ' + (notification.message || '')));
+
+                    const closeButton = root.querySelector('.btn-close');
+                    closeButton.addEventListener('click', function () {
+                        root.remove();
+                    });
+
+                    if (notification.link) {
+                        messageContainer.style.cursor = 'pointer';
+                        messageContainer.addEventListener('click', function () {
+                            window.location.href = notification.link;
+                        });
+                    }
+
+                    document.body.insertBefore(root, document.body.children[1] || document.body.firstChild);
+
+                    setTimeout(function () {
+                        if (document.body.contains(root)) {
+                            root.remove();
+                        }
+                    }, 9000);
+                }
+
+                connection.on('ReceiveNewApplicationNotification', function (payload) {
+                    if (!payload || String(payload.recipientUserId) !== String(currentUserId)) {
+                        return;
+                    }
+
+                    createAlert({
+                        title: payload.title,
+                        message: payload.message,
+                        link: payload.link
+                    });
+                });
+
+                connection.on('ReceiveApplicationStatusChangedNotification', function (payload) {
+                    if (!payload || String(payload.recipientUserId) !== String(currentUserId)) {
+                        return;
+                    }
+
+                    createAlert({
+                        title: payload.title,
+                        message: payload.message,
+                        link: payload.link
+                    });
+                });
+
+                connection.on('ReceiveInterviewScheduledNotification', function (payload) {
+                    if (!payload || String(payload.recipientUserId) !== String(currentUserId)) {
+                        return;
+                    }
+
+                    createAlert({
+                        title: payload.title,
+                        message: payload.message,
+                        link: payload.link
+                    });
+                });
+
+                connection.start().catch(function (err) {
+                    console.warn('SignalR connection failed:', err);
+                });
+            })();
+        </script>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

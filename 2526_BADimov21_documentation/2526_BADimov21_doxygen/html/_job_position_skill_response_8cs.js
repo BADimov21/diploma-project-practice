@@ -1,0 +1,4 @@
+var _job_position_skill_response_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.ResponseDTOs.JobPositions.JobPositionSkillResponse", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_job_positions_1_1_job_position_skill_response.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_job_positions_1_1_job_position_skill_response" ]
+];

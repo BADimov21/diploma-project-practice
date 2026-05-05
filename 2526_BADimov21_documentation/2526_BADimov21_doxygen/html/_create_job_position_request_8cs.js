@@ -1,0 +1,5 @@
+var _create_job_position_request_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.RequestDTOs.JobPositions.CreateJobPositionRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_job_positions_1_1_create_job_position_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_job_positions_1_1_create_job_position_request" ],
+    [ "HireMe.DomainModel.DTOs.RequestDTOs.JobPositions.JobPositionSkillRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_job_positions_1_1_job_position_skill_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_job_positions_1_1_job_position_skill_request" ]
+];

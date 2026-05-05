@@ -1,0 +1,27 @@
+var class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model =
+[
+    [ "AppliedAt", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a8b26caa3e52cc8431eda80905cbb5346", null ],
+    [ "AvailableStatusTransitions", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a5c2c83397ede4df8735799c7162d1146", null ],
+    [ "AverageScore", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a348b9fa52ea5f9daca244e732f4a49cd", null ],
+    [ "CanChangeStatus", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a23b30c07f70ae9e75e4b5fc654e71d41", null ],
+    [ "CandidateEmail", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#aef8ab8779255c4629df102ad1831ea36", null ],
+    [ "CandidateId", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#abffd67ef10e91b8b552fb9643e0b62ad", null ],
+    [ "CandidateName", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#ae3a9baa3871531eb60aa7bc09d9527bc", null ],
+    [ "CandidatePhone", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#ae04f4811be26e77d6d69466bc2686495", null ],
+    [ "CurrentUserReviewId", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a6e22dfb62ac72bab6271f42bf7cf0bb7", null ],
+    [ "ExistingInterviewId", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a4996adbed26d1b930c7b9fcb7b775d05", null ],
+    [ "HasCandidateCV", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#abe56ab774114967ec787f1d9d9966710", null ],
+    [ "HasCurrentUserReviewed", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#ad2e0f9d430d81f72c809390071016180", null ],
+    [ "HasExistingInterview", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a4e40f942936000b4953ffa80bf3c3b09", null ],
+    [ "Id", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#ac2c6b6d3c015beea36855f219e25ef0c", null ],
+    [ "JobPositionCreatedBy", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#abb59fbfa87ffc54402d815b09adc537d", null ],
+    [ "JobPositionDescription", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#ac2aaba917ee65668c1eec2f5e199d426", null ],
+    [ "JobPositionId", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#aa2806ba2b443cfc2dd2405cbbf89949a", null ],
+    [ "JobPositionIsOpen", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a43f92fa58af29fb52911fd8b0962ed83", null ],
+    [ "JobPositionTitle", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#aa53ac3abc7f21df042dbe367b576000c", null ],
+    [ "ReviewCount", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#aee21ba0f24088bec5507b4e8d8b169d8", null ],
+    [ "Source", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a8a59e793116172f9459f0e70262cb159", null ],
+    [ "Status", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#abcd1c73a720c9a08715c2dd3a84d8198", null ],
+    [ "StatusBadgeClass", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#a5d43a97f5bd7f0e15b1951cb90b257fd", null ],
+    [ "StatusDisplayName", "class_hire_me_1_1_web_1_1_models_1_1_view_models_1_1_application_details_view_model.html#ae24e75445c7edde34037dbb92311ec42", null ]
+];

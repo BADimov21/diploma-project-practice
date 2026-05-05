@@ -1,0 +1,4 @@
+var _create_candidate_education_request_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.RequestDTOs.CandidateEducation.CreateCandidateEducationRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidate_education_1_1_create_candidate_education_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidate_education_1_1_create_candidate_education_request" ]
+];

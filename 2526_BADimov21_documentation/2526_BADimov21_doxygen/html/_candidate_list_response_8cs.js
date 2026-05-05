@@ -1,0 +1,4 @@
+var _candidate_list_response_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.ResponseDTOs.Candidates.CandidateListResponse", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_candidates_1_1_candidate_list_response.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_response_d_t_os_1_1_candidates_1_1_candidate_list_response" ]
+];

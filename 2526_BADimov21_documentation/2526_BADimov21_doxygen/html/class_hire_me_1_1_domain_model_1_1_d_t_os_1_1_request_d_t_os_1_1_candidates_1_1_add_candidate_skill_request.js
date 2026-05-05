@@ -1,0 +1,5 @@
+var class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_add_candidate_skill_request =
+[
+    [ "SkillId", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_add_candidate_skill_request.html#a1d19da5fe19374572295769258bbab33", null ],
+    [ "StartedSkillAt", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_add_candidate_skill_request.html#ac0783427894d8a191fb4d3965569d148", null ]
+];

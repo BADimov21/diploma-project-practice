@@ -1,0 +1,4 @@
+var _update_candidate_request_8cs =
+[
+    [ "HireMe.DomainModel.DTOs.RequestDTOs.Candidates.UpdateCandidateRequest", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_update_candidate_request.html", "class_hire_me_1_1_domain_model_1_1_d_t_os_1_1_request_d_t_os_1_1_candidates_1_1_update_candidate_request" ]
+];

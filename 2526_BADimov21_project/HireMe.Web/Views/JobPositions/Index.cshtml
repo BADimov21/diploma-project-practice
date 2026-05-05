@@ -1,0 +1,230 @@
+@*
+    Job Positions Index - Lists all active and archived job positions
+    Shows open positions to all users, full management for HR/Admin
+*@
+@model HireMe.Web.Models.ViewModels.JobPositionIndexViewModel
+@{
+    ViewData["Title"] = "Работни позиции";
+
+    string BuildPageUrl(int pageNumber)
+    {
+        var queryParams = new List<KeyValuePair<string, string?>>
+        {
+            new("page", pageNumber.ToString()),
+            new("pageSize", Model.Pagination.PageSize.ToString())
+        };
+
+        if (!string.IsNullOrWhiteSpace(Model.Filters.SearchTerm))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("searchTerm", Model.Filters.SearchTerm));
+        }
+
+        if (Model.Filters.IsOpen.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("isOpen", Model.Filters.IsOpen.Value.ToString().ToLowerInvariant()));
+        }
+
+        if (!string.IsNullOrWhiteSpace(Model.Filters.CreatedByName))
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("createdByName", Model.Filters.CreatedByName));
+        }
+
+        if (Model.Filters.CreatedAfter.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("createdAfter", Model.Filters.CreatedAfter.Value.ToString("yyyy-MM-dd")));
+        }
+
+        if (Model.Filters.CreatedBefore.HasValue)
+        {
+            queryParams.Add(new KeyValuePair<string, string?>("createdBefore", Model.Filters.CreatedBefore.Value.ToString("yyyy-MM-dd")));
+        }
+
+
+
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action(nameof(Index), "JobPositions")!, queryParams);
+    }
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-briefcase-fill me-2"></i>Работни позиции
+        </h1>
+        @if (User.IsInRole("HR") || User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i>Нова позиция
+            </a>
+        }
+    </div>
+
+    <!-- Filters -->
+    <div class="card material-filter-card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="material-filter-shell">
+                <div class="material-filter-primary">
+                    <div>
+                        <label asp-for="Filters.SearchTerm" class="form-label">Търсене</label>
+                        <input asp-for="Filters.SearchTerm" class="form-control" placeholder="Търси по заглавие, описание или умение..." />
+                    </div>
+                    <button type="button"
+                            class="btn btn-outline-secondary material-filter-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#jobPositionsAdvancedFilters"
+                            aria-expanded="false"
+                            aria-controls="jobPositionsAdvancedFilters">
+                        <i class="bi bi-sliders2 me-1"></i>
+                        <span class="filter-toggle-text">Покажи допълнителни филтри</span>
+                        <i class="bi bi-chevron-down filter-chevron"></i>
+                    </button>
+                </div>
+
+                <div class="collapse material-filter-advanced" id="jobPositionsAdvancedFilters">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label asp-for="Filters.IsOpen" class="form-label">Статус</label>
+                            <select asp-for="Filters.IsOpen" class="form-select">
+                                <option value="">Всички позиции</option>
+                                <option value="true">Само отворени</option>
+                                <option value="false">Само архивирани</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Filters.CreatedByName" class="form-label">Създадено от</label>
+                            <input asp-for="Filters.CreatedByName" class="form-control" placeholder="Търсете по име на създател..." />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Filters.CreatedAfter" class="form-label">Създадено след</label>
+                            <input asp-for="Filters.CreatedAfter" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Filters.CreatedBefore" class="form-label">Създадено преди</label>
+                            <input asp-for="Filters.CreatedBefore" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="material-filter-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Изчисти
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Филтрирай
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Job Positions List -->
+    @if (Model.JobPositions.Any())
+    {
+        <div class="row">
+            @foreach (var position in Model.JobPositions)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">@position.Title</h5>
+                                @if (position.IsOpen)
+                                {
+                                    <span class="badge bg-success">Отворена</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Архивирана</span>
+                                }
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(position.Description))
+                            {
+                                <p class="card-text text-muted small">
+                                    @(position.Description.Length > 150 ? position.Description.Substring(0, 150) + "..." : position.Description)
+                                </p>
+                            }
+                            
+                            <div class="mb-3">
+                                @if (position.SkillNames.Any())
+                                {
+                                    @foreach (var skill in position.SkillNames.Take(3))
+                                    {
+                                        <span class="badge bg-info text-dark me-1">@skill</span>
+                                    }
+                                    @if (position.SkillNames.Count > 3)
+                                    {
+                                        <span class="badge bg-light text-dark">+@(position.SkillNames.Count - 3) още</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Няма посочени умения</span>
+                                }
+                            </div>
+                            
+                            <div class="small text-muted mb-3">
+                                <i class="bi bi-person me-1"></i>@position.CreatedByName<br />
+                                <i class="bi bi-calendar me-1"></i>@position.CreatedAt.ToString("dd-MM-yyyy")
+                                @if (!position.IsOpen && position.ClosedAt.HasValue)
+                                {
+                                    <text><br /><i class="bi bi-calendar-x me-1"></i>Архивирана: @position.ClosedAt.Value.ToString("dd-MM-yyyy")</text>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top-0">
+                            <a asp-action="Details" asp-route-id="@position.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Детайли
+                            </a>
+                            @{
+                                var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                var isCreator = position.CreatedBy.ToString() == currentUserId;
+                                var canEdit = User.IsInRole("Admin") || (User.IsInRole("HR") && isCreator);
+                            }
+                            @if (canEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@position.Id" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil me-1"></i>Редактирай
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.Pagination.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(!Model.Pagination.HasPrevious ? "disabled" : "")">
+                        <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage - 1)">Предишна</a>
+                    </li>
+                    
+                    @for (int i = 1; i <= Model.Pagination.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Pagination.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="@BuildPageUrl(i)">@i</a>
+                        </li>
+                    }
+                    
+                    <li class="page-item @(!Model.Pagination.HasNext ? "disabled" : "")">
+                        <a class="page-link" href="@BuildPageUrl(Model.Pagination.CurrentPage + 1)">Следваща</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Няма намерени работни позиции.
+            @if (User.IsInRole("HR") || User.IsInRole("Admin"))
+            {
+                <text><a asp-action="Create" class="alert-link">Създайте сега</a></text>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,440 @@
+@*
+    Job Position Details - Displays complete job posting information
+    Shows required skills, description, and allows candidates to apply
+*@
+@model HireMe.Web.Models.ViewModels.JobPositionDetailsViewModel
+@{
+    ViewData["Title"] = "Детайли - работна позиция";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-1 text-white">@Model.Title</h3>
+                            <div class="small text-white-50">
+                                <i class="bi bi-person me-1"></i>Публикувано от @Model.CreatedByName
+                                <span class="mx-2">•</span>
+                                <i class="bi bi-calendar me-1"></i>@Model.CreatedAt.ToString("dd-MM-yyyy")
+                            </div>
+                        </div>
+                        @if (Model.IsOpen)
+                        {
+                            <span class="badge bg-success fs-6">Отворена</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary fs-6">Архивирана</span>
+                        }
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <h5 class="mb-3">Описание</h5>
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <p class="text-muted">@Model.Description</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted fst-italic">Няма предоставено описание.</p>
+                    }
+
+                    @if (!Model.IsOpen && Model.ClosedAt.HasValue)
+                    {
+                        <div class="alert alert-warning mt-4">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Тази позиция е архивирана на @Model.ClosedAt.Value.ToString("dd-MM-yyyy")
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer bg-white">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i>Обратно
+                        </a>
+                        
+                        @{
+                            var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                            var isCreator = Model.CreatedBy.ToString() == currentUserId;
+                            var canEdit = User.IsInRole("Admin") || (User.IsInRole("HR") && isCreator);
+                        }
+                        
+                        @if (canEdit)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-info">
+                                <i class="bi bi-pencil"></i>Редактирай
+                            </a>
+                            
+                            @if (Model.IsOpen)
+                            {
+                                <a asp-action="Archive" asp-route-id="@Model.Id" class="btn btn-warning text-white">
+                                    <i class="bi bi-archive"></i>Архивирай
+                                </a>
+                            }
+                        }
+                        
+                        @if (User.IsInRole("Admin") || (User.IsInRole("HR") && isCreator))
+                        {
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger ms-auto">
+                                <i class="bi bi-trash"></i>Изтрий
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Required Skills Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient text-white">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-star-fill me-2"></i>Изисквани умения
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RequiredSkills.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var skill in Model.RequiredSkills)
+                            {
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">@skill.SkillName</h6>
+                                            <small class="text-muted">
+                                                @if (skill.IsRequired)
+                                                {
+                                                    <span class="badge bg-danger">Задължително</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">По желание</span>
+                                                }
+                                            </small>
+                                        </div>
+                                        @if (skill.Weight.HasValue)
+                                        {
+                                            <span class="badge bg-info">@skill.Weight.Value.ToString("P0")</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Няма специфични изисквания за умения</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            @{
+                var currentUserIdForQuickActions = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                var isCreatorForQuickActions = Model.CreatedBy.ToString() == currentUserIdForQuickActions;
+                var canManageApplications = User.IsInRole("Admin") || (User.IsInRole("HR") && isCreatorForQuickActions);
+                var showQuickActions = User.IsInRole("Candidate") || canManageApplications;
+            }
+            
+            @if (showQuickActions)
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-lightning-charge-fill me-2"></i>Бързи действия
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @if (User.IsInRole("Candidate"))
+                        {
+                            if (Model.IsOpen && !Model.HasApplied)
+                            {
+                                <a asp-action="Apply" asp-route-id="@Model.Id" 
+                                   class="btn btn-success w-100 mb-2">
+                                    <i class="bi bi-file-earmark-text"></i> Кандидатствайте
+                                </a>
+                                <p class="small text-muted mb-0 text-center">
+                                    <i class="bi bi-info-circle"></i> Подайте своята кандидатура за тази позиция
+                                </p>
+                            }
+                            else if (Model.HasApplied)
+                            {
+                                <div class="alert alert-info mb-0">
+                                    <i class="bi bi-check-circle-fill me-2"></i>
+                                    Вече сте кандидатствали за тази позиция
+                                </div>
+                            }
+                            else if (!Model.IsOpen)
+                            {
+                                <div class="alert alert-secondary mb-0">
+                                    <i class="bi bi-x-circle me-2"></i>
+                                    Тази позиция вече не приема кандидатури
+                                </div>
+                            }
+                        }
+                        @if (canManageApplications)
+                        {
+                            <a asp-controller="Applications" asp-action="Index" asp-route-jobPositionId="@Model.Id" 
+                               class="btn btn-outline-primary w-100 mb-2">
+                                <i class="bi bi-people"></i> Вижте кандидатурите
+                            </a>
+                            <a asp-controller="Analytics" asp-action="Dashboard" asp-route-jobPositionId="@Model.Id" 
+                               class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-graph-up"></i> Виж анализите
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* Ranking section — visible only to Admin or the HR who posted this position *@
+    @{
+        var _rankingUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var _uid) ? _uid : 0;
+        var canSeeRanking = User.IsInRole("Admin") || (User.IsInRole("HR") && _rankingUserId == Model.CreatedBy);
+    }
+    @if (canSeeRanking && Model.RankedCandidates.Any())
+    {
+        <div class="row mt-2">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-gradient text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-trophy-fill me-2"></i>Класиране на кандидати
+                        </h5>
+                        <span class="badge bg-light ranking-count-badge">@Model.RankingTotalCount кандидат(и)</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="alert alert-info m-3 mb-0 py-2 small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Формула за класиране:
+                            <strong>Краен резултат = 0.40 × Интервю/ревю + 0.30 × Компетенции + 0.20 × Релевантен опит + 0.10 × Образование</strong>
+                            <span class="d-block mt-1">Данните по критериите са показани в суров вид, както са подадени/налични.</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 ranking-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">#</th>
+                                        <th>Кандидат</th>
+                                        <th class="text-center">Интервю/ревю</th>
+                                        <th class="text-center">Компетенции</th>
+                                        <th class="text-center">Релевантен опит</th>
+                                        <th class="text-center">Образование</th>
+                                        <th class="text-center">Краен резултат</th>
+                                        <th class="text-center">Статус</th>
+                                        <th class="text-center">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.RankedCandidates.Count; i++)
+                                    {
+                                        var r = Model.RankedCandidates[i];
+                                        var rankClass = i == 0 ? "table-warning" : (i == 1 ? "table-light" : "");
+                                        var scoreColor = r.RankingScore >= 70 ? "success" : (r.RankingScore >= 40 ? "warning" : "danger");
+                                        var rankingWidth = Math.Clamp(r.RankingScore, 0, 100).ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+                                        <tr class="@rankClass">
+                                            <td class="ps-3 fw-bold">
+                                                @if (i == 0)
+                                                {
+                                                    <i class="bi bi-trophy-fill text-warning"></i>
+                                                }
+                                                else
+                                                {
+                                                    @(i + 1)
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-controller="Candidates" asp-action="Details" asp-route-id="@r.CandidateId"
+                                                   class="text-decoration-none fw-semibold">
+                                                    @r.CandidateName
+                                                </a>
+                                            </td>
+                                            <td class="text-center">
+                                                @if (r.InterviewReviewRawScore.HasValue)
+                                                {
+                                                    <span class="badge bg-primary">@r.InterviewReviewRawScore.Value.ToString("F1") / 10</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">Без оценка</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info text-dark">@r.MatchedSkillsCount / @r.RequiredSkillsCount</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-secondary">@(r.RelevantExperienceYears ?? 0) г.</span>
+                                            </td>
+                                            <td class="text-center">
+                                                @if (!string.IsNullOrWhiteSpace(r.EducationLevel))
+                                                {
+                                                    <span class="badge bg-light text-dark border">@r.EducationLevel</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Не е посочено</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                                    <div class="progress flex-grow-1" style="height:8px; min-width:60px; max-width:100px;">
+                                                        <div class="progress-bar bg-@scoreColor"
+                                                             style="width:@rankingWidth%"></div>
+                                                    </div>
+                                                    <span class="badge bg-@scoreColor">@r.RankingScore.ToString("F1")%</span>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                @{
+                                                    string statusLabel = r.Status.ToString() switch
+                                                    {
+                                                        "Applied"       => "Подаден",
+                                                        "Screening"     => "Преглед",
+                                                        "Interview"     => "Интервю",
+                                                        "TechnicalTest" => "Техн. тест",
+                                                        "Offer"         => "Оферта",
+                                                        "Hired"         => "Нает",
+                                                        "Rejected"      => "Неодобрен",
+                                                        _               => r.Status.ToString()
+                                                    };
+                                                    string statusBadge = r.Status.ToString() switch
+                                                    {
+                                                        "Applied"       => "secondary",
+                                                        "Screening"     => "info",
+                                                        "Interview"     => "primary",
+                                                        "TechnicalTest" => "warning",
+                                                        "Offer"         => "success",
+                                                        "Hired"         => "success",
+                                                        "Rejected"      => "danger",
+                                                        _               => "secondary"
+                                                    };
+                                                }
+                                                <span class="badge bg-@statusBadge">@statusLabel</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <a asp-controller="Applications" asp-action="Details" asp-route-id="@r.ApplicationId"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        @* Ranking Pagination *@
+                        @{
+                            int totalPages = (int)Math.Ceiling((double)Model.RankingTotalCount / Model.RankingPageSize);
+                            
+                            string BuildRankingPageUrl(int pageNumber) {
+                                var queryParams = new List<KeyValuePair<string, string?>> {
+                                    new("rankingPage", pageNumber.ToString()),
+                                    new("rankingPageSize", Model.RankingPageSize.ToString())
+                                };
+                                var detailsUrl = Url.Action("Details", "JobPositions", new { id = Model.Id }) ?? string.Empty;
+                                return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(
+                                    detailsUrl,
+                                    queryParams
+                                );
+                            }
+                        }
+                        
+                        @if (totalPages > 1)
+                        {
+                            <div class="d-flex justify-content-between align-items-center px-3 py-3 border-top">
+                                <div class="text-muted small">
+                                    Показани @Model.RankedCandidates.Count от @Model.RankingTotalCount кандидат(и) 
+                                    (Страница @Model.RankingPage от @totalPages)
+                                </div>
+                                <nav aria-label="Ranking pagination">
+                                    <ul class="pagination mb-0 flex-wrap">
+                                        @if (Model.RankingPage > 1)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link" href="@BuildRankingPageUrl(1)">
+                                                    <i class="bi bi-chevron-double-left"></i>
+                                                </a>
+                                            </li>
+                                            <li class="page-item">
+                                                <a class="page-link" href="@BuildRankingPageUrl(Model.RankingPage - 1)">
+                                                    <i class="bi bi-chevron-left"></i>
+                                                </a>
+                                            </li>
+                                        }
+                                        
+                                        @for (int i = Math.Max(1, Model.RankingPage - 2); i <= Math.Min(totalPages, Model.RankingPage + 2); i++)
+                                        {
+                                            if (i == Model.RankingPage)
+                                            {
+                                                <li class="page-item active">
+                                                    <span class="page-link">@i</span>
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li class="page-item">
+                                                    <a class="page-link" href="@BuildRankingPageUrl(i)">@i</a>
+                                                </li>
+                                            }
+                                        }
+                                        
+                                        @if (Model.RankingPage < totalPages)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link" href="@BuildRankingPageUrl(Model.RankingPage + 1)">
+                                                    <i class="bi bi-chevron-right"></i>
+                                                </a>
+                                            </li>
+                                            <li class="page-item">
+                                                <a class="page-link" href="@BuildRankingPageUrl(totalPages)">
+                                                    <i class="bi bi-chevron-double-right"></i>
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </nav>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (canSeeRanking && !Model.RankedCandidates.Any())
+    {
+        <div class="row mt-2">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-gradient text-white">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-trophy-fill me-2"></i>Класиране на кандидати
+                        </h5>
+                    </div>
+                    <div class="card-body text-center text-muted py-4">
+                        <i class="bi bi-people display-6 mb-2 d-block"></i>
+                        @if (Model.RankingLoadFailed && Model.ApplicationCount > 0)
+                        {
+                            <span>
+                                Има подадени кандидатури (@Model.ApplicationCount), но класирането не можа да се зареди.
+                                Моля, обновете страницата или проверете миграциите на базата.
+                            </span>
+                        }
+                        else
+                        {
+                            <span>Все още няма подадени кандидатури за тази позиция.</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

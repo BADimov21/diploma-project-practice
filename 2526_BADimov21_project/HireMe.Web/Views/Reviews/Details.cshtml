@@ -1,0 +1,282 @@
+﻿@*
+    Review Details - Displays complete review information with score, comments, and application details
+*@
+@model HireMe.Web.Models.ViewModels.ReviewDetailsViewModel
+@{
+    ViewData["Title"] = "Ревю";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Ревюта</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Детайли на ревюто</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold text-gradient mb-1">
+                <i class="bi bi-star-fill me-2"></i>Детайли на ревюто
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Score Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-star-fill me-2"></i>Оценка
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="score-circle-large @Model.ScoreBadgeClass mb-3">
+                        <span class="score-number">@Model.Score</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <h4 class="mb-3">@Model.ScoreDescription</h4>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar @Model.ScoreBadgeClass" role="progressbar" style="width: @(Model.Score * 10)%" aria-valuenow="@Model.Score" aria-valuemin="0" aria-valuemax="10"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comment Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-chat-left-text me-2"></i>Коментари
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Comment))
+                    {
+                        <p class="mb-0" style="white-space: pre-wrap;">@Model.Comment</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted fst-italic mb-0">Рецензентът не е оставил коментари.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Candidate Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-person-circle me-2"></i>Информация за кандидата
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Имена</small>
+                                <strong>@Model.CandidateName</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Имейл</small>
+                                <strong>@Model.CandidateEmail</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <a asp-controller="Candidates" asp-action="Details" asp-route-id="@Model.CandidateId" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-person"></i> Вижте пълния профил
+                    </a>
+                </div>
+            </div>
+
+            <!-- Application Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-file-earmark-text me-2"></i>Информация за кандидатурата
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Позиция</small>
+                                <strong>@Model.JobPositionTitle</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Статус</small>
+                                <span class="badge bg-info">@Model.ApplicationStatus</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Кандидатствал на</small>
+                                <strong>@Model.AppliedAt.ToString("dd-MM-yyyy")</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <a asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-file-text"></i> Вижте кандидатурата
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Review Information Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-info-circle me-2"></i>Информация за ревюто
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Рецензент</small>
+                        <strong>@Model.ReviewerName</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Прегледано на</small>
+                        <strong>@Model.ReviewedAt.ToString("dd-MM-yyyy")</strong>
+                        <div class="text-muted small">@Model.ReviewedAt.ToString("HH:mm")</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Card -->
+            @if (Model.CanEdit || Model.CanDelete)
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-gradient">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-gear me-2"></i>Действия
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            @if (Model.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                                    <i class="bi bi-pencil-square"></i> Редактирай ревюто
+                                </a>
+                            }
+                            @if (Model.CanDelete)
+                            {
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="bi bi-trash"></i> Изтрий ревюто
+                                </button>
+                            }
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Обратно
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-left"></i> Обратно
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <!-- Quick Actions Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-lightning me-2"></i>Бързи действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Applications" asp-action="Details" asp-route-id="@Model.ApplicationId" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-file-text"></i> Вижте кандидатурата
+                        </a>
+                        <a asp-controller="Candidates" asp-action="Details" asp-route-id="@Model.CandidateId" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-person"></i> Вижте кандидата
+                        </a>
+                        <a asp-controller="JobPositions" asp-action="Details" asp-route-id="@Model.JobPositionId" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-briefcase"></i> Вижте позицията
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+@if (Model.CanDelete)
+{
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Потвърди изтриването
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Сигурни ли сте, че искате да изтриете ревюто?</p>
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Предупреждение:</strong> Тази операция не може да се отмени.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отказ</button>
+                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Изтрий ревюто
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+        .score-circle-large {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 auto;
+        }
+        .score-circle-large .score-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .score-circle-large .score-max {
+            font-size: 1.2rem;
+        }
+    </style>
+}

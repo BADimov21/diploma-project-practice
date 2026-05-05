@@ -1,0 +1,129 @@
+@*
+    Edit Skill - Form for editing skill name
+*@
+@model HireMe.Web.Models.ViewModels.EditSkillViewModel
+@{
+    ViewData["Title"] = "Редактирай умение";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Умения</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Редактирай умение</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 fw-bold text-gradient mb-1">
+                <i class="bi bi-pencil me-2"></i>Редактирай умение
+            </h1>
+            <p class="text-muted">Актуализирай информацията за умението</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-gear me-2"></i>Детайли
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                        <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+
+                        <!-- Skill ID (Hidden) -->
+                        <input type="hidden" asp-for="Id" />
+
+                        <!-- Skill Name -->
+                        <div class="mb-4">
+                            <label asp-for="Name" class="form-label fw-bold">
+                                <i class="bi bi-tag me-2"></i>Име на умението
+                            </label>
+                            <input asp-for="Name" class="form-control" placeholder="напр. C#, JavaScript, Project Management..." required />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                            <small class="form-text text-muted">Въведете уникално име на умение (макс. 100 символа)</small>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Актуализирай умението
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Отказ
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Info Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-info-circle me-2"></i>Информация
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Забележка:</strong></p>
+                    <ul class="mb-0">
+                        <li>Имената на уменията трябва да са уникални</li>
+                        <li>Максимум 100 символа</li>
+                        <li>Промяната на името ще го актуализира навсякъде, където се използва</li>
+                        <li>Умението може да се използва в позиции и профили на кандидати</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Warning Card -->
+            <div class="card shadow-sm border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Внимание
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">
+                        <strong>Важно:</strong> Редактирането на умението ще засегне всички позиции и профили на кандидати, които го реферират.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .bg-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            color: white;
+        }
+        .auth-validation-alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+    </style>
+}
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

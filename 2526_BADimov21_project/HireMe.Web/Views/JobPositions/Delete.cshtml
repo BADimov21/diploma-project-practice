@@ -1,0 +1,81 @@
+@*
+    Delete Job Position - Confirmation page for deleting a job position
+*@
+@model HireMe.Web.Models.ViewModels.JobPositionDetailsViewModel
+@{
+    ViewData["Title"] = "Изтрий работна позиция";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-trash me-2"></i>Изтрий работна позиция
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                        <strong>Опасност!</strong> Сигурни ли сте, че искате да изтриете тази позиция?
+                    </div>
+
+                    <h5 class="mb-3">Детайли на позицията</h5>
+                    <dl class="row">
+                        <dt class="col-sm-3">Заглавие</dt>
+                        <dd class="col-sm-9">@Model.Title</dd>
+
+                        <dt class="col-sm-3">Описание</dt>
+                        <dd class="col-sm-9">@(Model.Description ?? "Няма описание")</dd>
+
+                        <dt class="col-sm-3">Създадено от</dt>
+                        <dd class="col-sm-9">@Model.CreatedByName</dd>
+
+                        <dt class="col-sm-3">Дата на създаване</dt>
+                        <dd class="col-sm-9">@Model.CreatedAt.ToString("dd-MM-yyyy")</dd>
+
+                        <dt class="col-sm-3">Статус</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.IsOpen)
+                            {
+                                <span class="badge bg-success">Отворена</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Архивирана</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">Тази операция не може да се отмени!</h6>
+                        <ul class="mb-0">
+                            <li><strong>Всички свързани данни ще бъдат изтрити:</strong></li>
+                            <ul>
+                                <li>Всички кандидатури за тази позиция</li>
+                                <li>Всички насрочени интервюта</li>
+                                <li>Всички отзиви за кандидатите</li>
+                                <li>Исторически данни и анализи</li>
+                            </ul>
+                            <li class="mt-2"><strong>Помислете за архивиране</strong> ако искате да запазите данните</li>
+                        </ul>
+                    </div>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i>Отказ
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i>Изтрий завинаги
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

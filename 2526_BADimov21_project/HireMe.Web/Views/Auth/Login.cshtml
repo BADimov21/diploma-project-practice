@@ -1,0 +1,84 @@
+@*
+    Login Page - User authentication form
+    Allows users to login with email and password
+*@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+    Layout = "_Layout";
+}
+
+<div class="auth-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <img src="~/images/hire-me_logo_no-bg.png" alt="HireMe Logo" width="80" height="80" class="auth-logo mb-3" />
+                        <h1 class="mt-3">Добре дошли</h1>
+                        <p>Влез в HireMe</p>
+                    </div>
+
+                    <div class="auth-body">
+                        @if (!string.IsNullOrEmpty(ViewData["ErrorMessage"] as string))
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show auth-alert" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                <span>@ViewData["ErrorMessage"]</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <form asp-controller="Auth" asp-action="Login" asp-route-returnurl="@Model.ReturnUrl" method="post">
+                            <div asp-validation-summary="ModelOnly" class="auth-validation-alert"></div>
+                            
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label">
+                                    <i class="bi bi-envelope me-1"></i>Имейл адрес
+                                </label>
+                                <input asp-for="Email" class="form-control" placeholder="your@email.com" 
+                                       autocomplete="username" aria-required="true" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label">
+                                    <i class="bi bi-lock me-1"></i>Парола
+                                </label>
+                                <input asp-for="Password" class="form-control" type="password" 
+                                       placeholder="Въведете паролата си" autocomplete="current-password" aria-required="true" />
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+                                <label asp-for="RememberMe" class="form-check-label">
+                                    Запомни ме
+                                </label>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-box-arrow-in-right"></i>Вход
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="auth-footer">
+                        <p class="mb-0">
+                            Нямаш акаунт? 
+                            <a asp-controller="Auth" asp-action="Register" class="fw-bold text-decoration-none">
+                                Създай акаунт
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
